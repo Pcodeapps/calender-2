@@ -460,6 +460,22 @@ var APP_VERSION = 1;
     font-size:13.5px; color:var(--text); line-height:1.8;
     padding:4px 0;
   }
+
+  .adhan-upload-bar{ padding:4px 0 10px; }
+  .adhan-upload-btn{
+    width:100%; background:var(--card-2); border:1px dashed var(--gold-soft); color:var(--gold-soft);
+    font-family:inherit; font-size:13.5px; font-weight:700; padding:11px 12px; border-radius:12px; cursor:pointer;
+  }
+  .adhan-upload-btn:active{ transform:scale(0.98); }
+  .adhan-upload-msg{ font-size:12.5px; margin-top:6px; min-height:0; color:var(--text-dim); }
+  .adhan-upload-msg.err{ color:#ff9d8a; } .adhan-upload-msg.ok{ color:#8fe3b0; }
+  .adhan-play-btn, .adhan-del-btn{
+    background:var(--card-2); border:1px solid var(--line); color:var(--gold-soft);
+    width:34px; height:34px; border-radius:50%; font-size:14px; cursor:pointer; flex:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .adhan-play-btn.playing{ background:var(--gold-soft); color:#1a1208; }
+  .adhan-del-btn{ color:#ff9d8a; }
   .haircut-day{
     font-size:11.5px; color:var(--text-faint);
     margin-bottom:4px;
@@ -1608,6 +1624,7 @@ var APP_VERSION = 1;
       </div>
     </div>
 
+    <div class="haircut-day" id="ptDayLabel"></div>
     <div class="pt-city" id="ptCityLabel"></div>
 
     <div id="ptGrid" class="pt-placeholder">برای دیدن اوقات شرعی، شهر خود را انتخاب کنید یا از موقعیت مکانی استفاده کنید.</div>
@@ -1658,6 +1675,11 @@ var APP_VERSION = 1;
     <div class="adhan-panel-head">
       <span class="adhan-panel-title">🎙 انتخاب موذن</span>
       <button class="adhan-panel-close" id="adhanPanelClose">×</button>
+    </div>
+    <div class="adhan-upload-bar">
+      <button type="button" class="adhan-upload-btn" id="adhanUploadBtn">⬆ آپلود اذان از فایل‌های گوشی (mp3)</button>
+      <input type="file" id="adhanUploadInput" accept=".mp3,audio/mpeg,audio/mp3" style="display:none">
+      <div class="adhan-upload-msg" id="adhanUploadMsg"></div>
     </div>
     <div id="adhanMuezzinList"></div>
   </div>
@@ -2447,7 +2469,7 @@ var APP_VERSION = 1;
     '1-9':   [{text:'تاسوعای حسینی (تعطیل)', holiday:true}],
     '1-10':  [{text:'عاشورای حسینی (تعطیل)', holiday:true}],
     '2-20':  [{text:'اربعین حسینی (تعطیل)', holiday:true}],
-    '2-28':  [{text:'رحلت پیامبر اکرم صلوات الله علیه و شهادت امام حسن مجتبی علیه السلام (تعطیل)', holiday:true}],
+    '2-28':  [{text:'شهادت پیامبر اکرم صلوات الله علیه و شهادت امام حسن مجتبی علیه السلام (تعطیل)', holiday:true}],
     '2-29':  [{text:'شهادت امام رضا علیه السلام (تعطیل)', holiday:true}],
     '3-8':   [{text:'شهادت امام حسن عسکری علیه السلام (تعطیل)', holiday:true}],
     '3-17':  [{text:'میلاد پیامبر اکرم صلوات الله علیه و امام جعفر صادق علیه السلام (تعطیل)', holiday:true}],
@@ -2463,6 +2485,7 @@ var APP_VERSION = 1;
   };
   /* وقایع تاریخی قمری */
   const OCCASIONS_HIST = {
+    '8-23':[{text:"ولادت حضرت رقیه سلام الله علیها",hist:true}],
     '1-1':[{text:"آغاز ایام حسینی · ماجرای شعب ابی طالب علیه السلام · جنگ ذات الرقاع · اولین جمع آوری زکات · امام حسین علیه السلام در راه کربلا · قیام مردم مدینه بر علیه یزید · کلام عاشورائی امام رضا علیه السلام",hist:true}],
     '1-2':[{text:"ورود امام حسین علیه السلام به کربلا",hist:true}],
     '1-3':[{text:"نامه امام حسین علیه السلام برای اهل کوفه · ورود عمر بن سعد به کربلا",hist:true}],
@@ -3052,6 +3075,7 @@ var APP_VERSION = 1;
       });
     }
 
+    updatePtDay();
     if(currentCity){
       renderPrayerTimes();
     }
@@ -3344,7 +3368,18 @@ var APP_VERSION = 1;
     };
   }
 
+  function updatePtDay(){
+    const el = document.getElementById('ptDayLabel');
+    if(!el) return;
+    try{
+      const g = toGregorian(selected.jy, selected.jm, selected.jd);
+      const info = describeFromGregorian(g[0], g[1], g[2], new Date(g[0], g[1]-1, g[2], 12, 0, 0));
+      const isToday = selected.jy === todayInfo.jy && selected.jm === todayInfo.jm && selected.jd === todayInfo.jd;
+      el.textContent = (isToday ? 'امروز · ' : '') + info.weekday + ' ' + info.jalaliStr + ' · ' + info.hijriStr;
+    }catch(e){ el.textContent = ''; }
+  }
   function renderPrayerTimes(){
+    updatePtDay();
     if(!currentCity){
       ptGrid.className = 'pt-placeholder';
       ptGrid.textContent = 'برای دیدن اوقات شرعی، شهر خود را انتخاب کنید یا از موقعیت مکانی استفاده کنید.';
@@ -5109,6 +5144,84 @@ var APP_VERSION = 1;
   let adhanTimers = {};
   let currentAudio = null;
 
+  /* ---- اذان‌های آپلودشده توسط کاربر (فقط mp3) ---- */
+  const CUSTOM_KEY = 'adhan_custom_v1';
+  function loadCustom(){
+    try{
+      const arr = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
+      if(Array.isArray(arr)) arr.forEach(function(c){
+        if(c && c.id && !muezzinList.some(function(x){ return x.id === c.id; })){
+          muezzinList.push({ id: c.id, name: c.name, size: c.size || '', dur: '', custom: true });
+        }
+      });
+    }catch(e){}
+  }
+  function saveCustom(){
+    try{
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(muezzinList.filter(function(m){ return m.custom; }).map(function(m){
+        return { id: m.id, name: m.name, size: m.size };
+      })));
+    }catch(e){}
+  }
+  let previewAudio = null, previewId = null, previewBtn = null;
+  function stopPreview(){
+    try{ if(previewAudio){ previewAudio.pause(); if(previewAudio._u) URL.revokeObjectURL(previewAudio._u); } }catch(e){}
+    if(previewBtn){ previewBtn.classList.remove('playing'); previewBtn.innerHTML = '▶'; }
+    previewAudio = null; previewId = null; previewBtn = null;
+  }
+  function togglePreview(m, btn){
+    if(previewId === m.id){ stopPreview(); return; }
+    stopPreview();
+    idbGet(m.id).then(function(blob){
+      if(!blob) return;
+      const u = URL.createObjectURL(blob);
+      const a = new Audio(u); a._u = u;
+      previewAudio = a; previewId = m.id; previewBtn = btn;
+      btn.classList.add('playing'); btn.innerHTML = '⏸';
+      a.onended = function(){ if(previewAudio === a) stopPreview(); };
+      const p = a.play();
+      if(p && p.catch) p.catch(function(){ if(previewAudio === a) stopPreview(); });
+    });
+  }
+  function uploadMsg(t, cls){
+    const el = document.getElementById('adhanUploadMsg');
+    if(el){ el.textContent = t || ''; el.className = 'adhan-upload-msg' + (cls ? ' ' + cls : ''); }
+  }
+  function handleUpload(file){
+    if(!file) return;
+    if(!/\.mp3$/i.test(file.name)){ uploadMsg('فقط فایل با پسوند mp3 قابل انتخاب است.', 'err'); return; }
+    if(file.size > 20 * 1048576){ uploadMsg('حجم فایل بیشتر از ۲۰ مگابایت است.', 'err'); return; }
+    if(file.size < 1024){ uploadMsg('فایل خالی یا خراب است.', 'err'); return; }
+    const base = file.name.replace(/\.mp3$/i, '').trim() || 'اذان من';
+    let id = 'custom:' + base, k = 2;
+    while(muezzinList.some(function(x){ return x.id === id; })){ id = 'custom:' + base + ' ' + (k++); }
+    const blob = new Blob([file], { type: 'audio/mpeg' });
+    idbSave(id, blob).then(function(){
+      muezzinList.push({ id: id, name: id.slice(7), size: (file.size < 1048576 ? Math.max(1, Math.round(file.size / 1024)) + ' KB' : formatBytes(file.size)), dur: '', custom: true });
+      saveCustom();
+      renderMuezzinList();
+      uploadMsg('اذان «' + id.slice(7) + '» اضافه شد. برای استفاده، دایره کنار آن را بزنید.', 'ok');
+    });
+  }
+  function deleteCustom(m){
+    stopPreview();
+    if(!idb) return;
+    const tx = idb.transaction('files', 'readwrite');
+    tx.objectStore('files').delete(m.id);
+    tx.oncomplete = function(){
+      muezzinList = muezzinList.filter(function(x){ return x.id !== m.id; });
+      saveCustom();
+      if(adhanSettings.selectedId === m.id){
+        adhanSettings.selectedId = DEFAULT_MUEZZIN_ID; saveSettings();
+        try{ localStorage.removeItem('adhan_native_file'); }catch(x){}
+        const lbl = document.getElementById('adhanCurrentLabel');
+        if(lbl) lbl.innerHTML = 'موذن: <b>رحیم موذن زاده</b>';
+        scheduleAdhan();
+      }
+      renderMuezzinList();
+    };
+  }
+
   /* ---- IndexedDB ---- */
   let idb = null;
   function openIDB(){
@@ -5428,6 +5541,14 @@ var APP_VERSION = 1;
       dlBtn.title = 'دانلود';
       dlBtn.innerHTML = '⬇';
       dlBtn.addEventListener('click', function(){ downloadMuezzin(m, dlBtn, progEl); });
+      /* play button — shown once the file is on the phone */
+      const playBtn = document.createElement('button');
+      playBtn.className = 'adhan-play-btn';
+      playBtn.title = 'پخش';
+      playBtn.innerHTML = previewId === m.id ? '⏸' : '▶';
+      if(previewId === m.id){ playBtn.classList.add('playing'); previewBtn = playBtn; }
+      playBtn.style.display = 'none';
+      playBtn.addEventListener('click', function(){ togglePreview(m, playBtn); });
       /* select circle — hidden until downloaded */
       const selCircle = document.createElement('div');
       selCircle.className = 'adhan-select-circle' + (adhanSettings.selectedId === m.id ? ' selected' : '');
@@ -5437,7 +5558,15 @@ var APP_VERSION = 1;
       row.appendChild(selCircle);
       row.appendChild(nameEl);
       row.appendChild(progEl);
-      row.appendChild(dlBtn);
+      row.appendChild(playBtn);
+      if(m.custom){
+        const delBtn = document.createElement('button');
+        delBtn.className = 'adhan-del-btn'; delBtn.title = 'حذف'; delBtn.innerHTML = '🗑';
+        delBtn.addEventListener('click', function(){ deleteCustom(m); });
+        row.appendChild(delBtn);
+      } else {
+        row.appendChild(dlBtn);
+      }
       list.appendChild(row);
       /* check if already downloaded → show circle if yes */
       idbHas(m.id).then(function(has){
@@ -5446,6 +5575,7 @@ var APP_VERSION = 1;
           dlBtn.classList.add('done');
           dlBtn.disabled = true;
           selCircle.style.display = 'flex';
+          playBtn.style.display = 'flex';
         }
       });
     });
@@ -5473,6 +5603,7 @@ var APP_VERSION = 1;
                 /* show select circle after download */
                 const c = document.getElementById('sel_' + m.id);
                 if(c) c.style.display = 'flex';
+                renderMuezzinList();
               });
             }
             chunks.push(result.value);
@@ -5509,6 +5640,7 @@ var APP_VERSION = 1;
   /* ---- Init ---- */
   openIDB().then(function(){
     loadSettings();
+    loadCustom();
     renderCheckboxes();
     initCheckboxes();
     fetchSupaList().then(fetchRepoFiles);
@@ -5529,10 +5661,17 @@ var APP_VERSION = 1;
       document.getElementById('adhanBackdrop').classList.add('show');
     });
     document.getElementById('adhanPanelClose').addEventListener('click', function(){
+      stopPreview();
       document.getElementById('adhanBackdrop').classList.remove('show');
     });
+    (function(){
+      const ub = document.getElementById('adhanUploadBtn'), ui = document.getElementById('adhanUploadInput');
+      if(!ub || !ui) return;
+      ub.addEventListener('click', function(){ uploadMsg(''); ui.value = ''; ui.click(); });
+      ui.addEventListener('change', function(){ handleUpload(ui.files && ui.files[0]); });
+    })();
     document.getElementById('adhanBackdrop').addEventListener('click', function(e){
-      if(e.target === this) this.classList.remove('show');
+      if(e.target === this){ stopPreview(); this.classList.remove('show'); }
     });
 
     /* Re-schedule whenever prayer times may have changed */
