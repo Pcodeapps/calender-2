@@ -175,27 +175,10 @@ public class CalendarWidget extends AppWidgetProvider {
         } else {
             rv.setViewVisibility(R.id.w_occ, View.GONE);
         }
-        String hair = day.optString("hair", "");
-        if (hair.length() > 0) {
-            setText(rv, R.id.w_hair, "اصلاح سر و صورت: " + hair);
-            rv.setViewVisibility(R.id.w_hair, View.VISIBLE);
-        } else {
-            rv.setViewVisibility(R.id.w_hair, View.GONE);
-        }
-        String nail = day.optString("nail", "");
-        if (nail.length() > 0) {
-            setText(rv, R.id.w_nail, "ناخن گرفتن: " + nail);
-            rv.setViewVisibility(R.id.w_nail, View.VISIBLE);
-        } else {
-            rv.setViewVisibility(R.id.w_nail, View.GONE);
-        }
-        String sew = day.optString("sew", "");
-        if (sew.length() > 0) {
-            setText(rv, R.id.w_sew, "دوخت و دوز: " + sew);
-            rv.setViewVisibility(R.id.w_sew, View.VISIBLE);
-        } else {
-            rv.setViewVisibility(R.id.w_sew, View.GONE);
-        }
+        // فقط تاریخ‌ها، ساعت، اوقات شرعی و مناسبت نمایش داده می‌شود
+        rv.setViewVisibility(R.id.w_hair, View.GONE);
+        rv.setViewVisibility(R.id.w_nail, View.GONE);
+        rv.setViewVisibility(R.id.w_sew, View.GONE);
 
         JSONObject t = day.optJSONObject("t");
         if (t != null) {

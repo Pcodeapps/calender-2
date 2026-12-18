@@ -63,6 +63,13 @@ public class AdhanPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void isPlaying(PluginCall call) {
+        com.getcapacitor.JSObject o = new com.getcapacitor.JSObject();
+        o.put("playing", AdhanService.playing);
+        call.resolve(o);
+    }
+
+    @PluginMethod
     public void stop(PluginCall call) {
         AdhanService.requestStop(getContext());
         call.resolve();
