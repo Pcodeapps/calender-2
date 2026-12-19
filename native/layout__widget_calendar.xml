@@ -34,7 +34,7 @@
                     android:includeFontPadding="false"
                     android:singleLine="true"
                     android:textColor="#E3C581"
-                    android:textSize="19sp"
+                    android:textSize="23sp"
                     android:textStyle="bold" />
                 <TextView
                     android:id="@+id/w_jalali"
@@ -56,7 +56,16 @@
                 android:includeFontPadding="false"
                 android:singleLine="true"
                 android:textColor="#8FD4CE"
-                android:textSize="14sp" />
+                android:textSize="17sp" />
+            <TextView
+                android:id="@+id/w_greg"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textColor="#8FD4CE"
+                android:textSize="17sp" />
         </LinearLayout>
 
         <TextClock
@@ -68,7 +77,7 @@
             android:format24Hour="HH:mm"
             android:includeFontPadding="false"
             android:textColor="#F3ECD9"
-            android:textSize="34sp" />
+            android:textSize="42sp" />
     </LinearLayout>
 
     <TextView
@@ -78,9 +87,9 @@
         android:layout_marginTop="2dp"
         android:ellipsize="end"
         android:includeFontPadding="false"
-        android:maxLines="1"
+        android:maxLines="2"
         android:textColor="#E3C581"
-        android:textSize="14sp"
+        android:textSize="17sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
@@ -143,7 +152,7 @@
         android:includeFontPadding="false"
         android:singleLine="true"
         android:textColor="#7FA79C"
-        android:textSize="12sp" />
+        android:textSize="14sp" />
 
     <LinearLayout
         android:id="@+id/w_prayer_row"
@@ -163,7 +172,7 @@
                     android:id="@+id/w_l_fajr"
                     android:text="صبح"
                     android:textColor="#A9C2BA"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
                 <TextView
                     android:id="@+id/w_t_fajr"
                     android:layout_width="wrap_content"
@@ -173,7 +182,7 @@
                     android:singleLine="true"
                     android:text="--:--"
                     android:textColor="#F3ECD9"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <LinearLayout
@@ -189,7 +198,7 @@
                     android:id="@+id/w_l_sunrise"
                     android:text="طلوع"
                     android:textColor="#A9C2BA"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
                 <TextView
                     android:id="@+id/w_t_sunrise"
                     android:layout_width="wrap_content"
@@ -199,7 +208,7 @@
                     android:singleLine="true"
                     android:text="--:--"
                     android:textColor="#F3ECD9"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <LinearLayout
@@ -215,7 +224,7 @@
                     android:id="@+id/w_l_dhuhr"
                     android:text="ظهر"
                     android:textColor="#A9C2BA"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
                 <TextView
                     android:id="@+id/w_t_dhuhr"
                     android:layout_width="wrap_content"
@@ -225,7 +234,7 @@
                     android:singleLine="true"
                     android:text="--:--"
                     android:textColor="#F3ECD9"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <LinearLayout
@@ -241,7 +250,7 @@
                     android:id="@+id/w_l_sunset"
                     android:text="غروب"
                     android:textColor="#A9C2BA"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
                 <TextView
                     android:id="@+id/w_t_sunset"
                     android:layout_width="wrap_content"
@@ -251,7 +260,7 @@
                     android:singleLine="true"
                     android:text="--:--"
                     android:textColor="#F3ECD9"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <LinearLayout
@@ -267,7 +276,7 @@
                     android:id="@+id/w_l_maghrib"
                     android:text="مغرب"
                     android:textColor="#A9C2BA"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
                 <TextView
                     android:id="@+id/w_t_maghrib"
                     android:layout_width="wrap_content"
@@ -277,7 +286,7 @@
                     android:singleLine="true"
                     android:text="--:--"
                     android:textColor="#F3ECD9"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
             <LinearLayout
@@ -293,7 +302,7 @@
                     android:id="@+id/w_l_midnight"
                     android:text="نیمه‌شب"
                     android:textColor="#A9C2BA"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
                 <TextView
                     android:id="@+id/w_t_midnight"
                     android:layout_width="wrap_content"
@@ -303,7 +312,7 @@
                     android:singleLine="true"
                     android:text="--:--"
                     android:textColor="#F3ECD9"
-                    android:textSize="16sp"
+                    android:textSize="18sp"
                     android:textStyle="bold" />
             </LinearLayout>
     </LinearLayout>

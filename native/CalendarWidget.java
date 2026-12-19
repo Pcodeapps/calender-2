@@ -107,19 +107,20 @@ public class CalendarWidget extends AppWidgetProvider {
     private static void style(Context context, RemoteViews rv, ThemeColors.T t, float k, String themeId) {
         int bg = ThemeColors.drawableId(context, "widget_bg", t.id);
         if (bg != 0) rv.setInt(R.id.w_root, "setBackgroundResource", bg);
-        col(rv, R.id.w_weekday, t.gold);  sz(rv, R.id.w_weekday, 19, k);
-        col(rv, R.id.w_jalali, t.text);   sz(rv, R.id.w_jalali, 17, k);
-        col(rv, R.id.w_hijri, t.azure);   sz(rv, R.id.w_hijri, 14, k);
-        col(rv, R.id.w_clock, t.text);    sz(rv, R.id.w_clock, 34, k);
-        sz(rv, R.id.w_occ, 14, k);
+        col(rv, R.id.w_weekday, t.gold);  sz(rv, R.id.w_weekday, 23, k);
+        col(rv, R.id.w_jalali, t.text);   sz(rv, R.id.w_jalali, 21, k);
+        col(rv, R.id.w_hijri, t.azure);   sz(rv, R.id.w_hijri, 17, k);
+        col(rv, R.id.w_greg, t.azure);    sz(rv, R.id.w_greg, 17, k);
+        col(rv, R.id.w_clock, t.text);    sz(rv, R.id.w_clock, 42, k);
+        sz(rv, R.id.w_occ, 17, k);
         col(rv, R.id.w_hair, t.azure);    sz(rv, R.id.w_hair, 12, k);
         col(rv, R.id.w_nail, t.azure);    sz(rv, R.id.w_nail, 12, k);
         col(rv, R.id.w_sew, t.azure);     sz(rv, R.id.w_sew, 12, k);
-        col(rv, R.id.w_city, t.faint);    sz(rv, R.id.w_city, 12, k);
+        col(rv, R.id.w_city, t.faint);    sz(rv, R.id.w_city, 14, k);
         int[] labels = {R.id.w_l_fajr, R.id.w_l_sunrise, R.id.w_l_dhuhr, R.id.w_l_sunset, R.id.w_l_maghrib, R.id.w_l_midnight};
-        for (int i = 0; i < labels.length; i++) { col(rv, labels[i], t.dim); sz(rv, labels[i], 12, k); }
+        for (int i = 0; i < labels.length; i++) { col(rv, labels[i], t.dim); sz(rv, labels[i], 14, k); }
         int[] times = {R.id.w_t_fajr, R.id.w_t_sunrise, R.id.w_t_dhuhr, R.id.w_t_sunset, R.id.w_t_maghrib, R.id.w_t_midnight};
-        for (int i = 0; i < times.length; i++) { col(rv, times[i], t.text); sz(rv, times[i], 16, k); }
+        for (int i = 0; i < times.length; i++) { col(rv, times[i], t.text); sz(rv, times[i], 18, k); }
     }
 
     private static void setText(RemoteViews rv, int id, String text) {
@@ -153,6 +154,7 @@ public class CalendarWidget extends AppWidgetProvider {
             setText(rv, R.id.w_weekday, "تقویم شیعه امیرالمومنین");
             setText(rv, R.id.w_jalali, "برای به‌روزرسانی، برنامه را یک بار باز کنید");
             setText(rv, R.id.w_hijri, "");
+            setText(rv, R.id.w_greg, "");
             rv.setViewVisibility(R.id.w_occ, View.GONE);
             rv.setViewVisibility(R.id.w_hair, View.GONE);
             rv.setViewVisibility(R.id.w_nail, View.GONE);
@@ -164,7 +166,8 @@ public class CalendarWidget extends AppWidgetProvider {
 
         setText(rv, R.id.w_weekday, day.optString("wd"));
         setText(rv, R.id.w_jalali, day.optString("j"));
-        setText(rv, R.id.w_hijri, day.optString("h") + " · " + day.optString("g"));
+        setText(rv, R.id.w_hijri, day.optString("h"));
+        setText(rv, R.id.w_greg, day.optString("g"));
 
         // همهٔ خطوط همیشه نشان داده می‌شوند (حتی در کوچک‌ترین اندازه)
         String occ = day.optString("occ", "");
