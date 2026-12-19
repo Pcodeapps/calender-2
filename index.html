@@ -510,6 +510,15 @@ var APP_VERSION = 1;
 
   /* ---------- قمر در عقرب ---------- */
 
+
+  .zekr-main{text-align:center;font-size:21px;line-height:2;color:var(--gold-soft);font-weight:700;margin-top:4px}
+  .zekr-count{text-align:center;margin:2px auto 4px}
+  .zekr-count span{display:inline-block;background:var(--card-2);border:1px solid var(--gold);color:var(--gold-soft);border-radius:20px;padding:2px 16px;font-size:13px}
+  .zekr-subh{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--card-2);border:1px dashed var(--line);text-align:center}
+  .zekr-subh-title{font-size:12.5px;color:var(--text-dim);margin-bottom:2px}
+  .zekr-subh-name{font-size:19px;color:var(--gold-soft);font-weight:700;line-height:1.9}
+  .zekr-subh-count{font-size:13px;color:var(--text);margin-bottom:4px}
+  .zekr-subh-benefit{font-size:13px;color:var(--text-dim);line-height:1.9}
   .dream-note{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--text-dim);line-height:1.9}
   .dream-note b{color:var(--gold-soft)}
   .moon-sign-name{color:var(--gold-soft);font-weight:700}
@@ -1782,24 +1791,35 @@ var APP_VERSION = 1;
     <ul class="occ-list" id="occList"></ul>
   </div>
 
-  <!-- ساعت استخاره -->
-  <div class="haircut-card" id="istikharaCard">
+  <!-- ذکر روز -->
+  <div class="haircut-card zekr-card" id="zekrCard">
     <div class="haircut-head">
-      <span class="title"><img src="data:image/webp;base64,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" width="34" height="34" alt="" style="vertical-align:middle"> ساعت استخاره</span>
-      <span class="haircut-day" id="istikharaDayLabel">—</span>
+      <span class="title">📿 ذکر روز</span>
+      <span class="haircut-day" id="zekrDayLabel">—</span>
     </div>
-    <div class="haircut-body" id="istikharaBody" style="white-space:pre-line">—</div>
+    <div class="haircut-body">
+      <div class="zekr-main" id="zekrMain">—</div>
+      <div class="zekr-count" id="zekrCount"></div>
+      <div class="zekr-subh">
+        <div class="zekr-subh-title">🌅 ذکر بعد از نماز صبح</div>
+        <div class="zekr-subh-name" id="zekrSubhName">—</div>
+        <div class="zekr-subh-count" id="zekrSubhCount"></div>
+        <div class="zekr-subh-benefit" id="zekrSubhBenefit"></div>
+      </div>
+    </div>
   </div>
-
-  <!-- تعبیر خواب -->
-  <div class="haircut-card" id="dreamCard">
+  <!-- قمر در برج -->
+  <div class="haircut-card" id="moonCard">
     <div class="haircut-head">
-      <span class="title">😴 تعبیر خواب</span>
-      <span class="haircut-day" id="dreamDayLabel">—</span>
+      <span class="title">🌙 قمر در برج</span>
+      <span class="haircut-day" id="moonDayLabel">—</span>
     </div>
-    <div class="haircut-body"><b>تعبیر خوابی که امشب می‌بینید:</b><div id="dreamBody" style="margin-top:6px">—</div><div class="dream-note"><b>نکته قابل ذکر:</b> شرایط و عوامل مختلفی برای تعبیر خواب وجود دارد (روحیات معنوی شخص، نوع غذا پرخوری یا کم خوری، اعمال و سکنات فرد، ساعات و وقت خواب و…)</div></div>
+    <div class="haircut-body">
+      <div id="moonIntro">—</div>
+      <ul class="moon-list" id="moonList"></ul>
+      <div class="moon-note" id="moonNote"></div>
+    </div>
   </div>
-
   <!-- قمر در عقرب (فقط در بازهٔ زمانی آن نمایش داده می‌شود) -->
   <div class="scorpio-card" id="scorpioCard" style="display:none;">
     <div class="scorpio-head">
@@ -1808,6 +1828,15 @@ var APP_VERSION = 1;
     <div class="scorpio-label">تا پایان قمر در عقرب</div>
     <div class="scorpio-timer" id="scorpioTimer">—</div>
     <div class="scorpio-end" id="scorpioEnd"></div>
+  </div>
+
+  <!-- ساعت استخاره -->
+  <div class="haircut-card" id="istikharaCard">
+    <div class="haircut-head">
+      <span class="title"><img src="data:image/webp;base64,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" width="34" height="34" alt="" style="vertical-align:middle"> ساعت استخاره</span>
+      <span class="haircut-day" id="istikharaDayLabel">—</span>
+    </div>
+    <div class="haircut-body" id="istikharaBody" style="white-space:pre-line">—</div>
   </div>
 
   <!-- Haircut recommendation -->
@@ -1846,18 +1875,15 @@ var APP_VERSION = 1;
     <div class="haircut-body" id="sewBody">—</div>
   </div>
 
-  <!-- قمر در برج -->
-  <div class="haircut-card" id="moonCard">
+  <!-- تعبیر خواب -->
+  <div class="haircut-card" id="dreamCard">
     <div class="haircut-head">
-      <span class="title">🌙 قمر در برج</span>
-      <span class="haircut-day" id="moonDayLabel">—</span>
+      <span class="title">😴 تعبیر خواب</span>
+      <span class="haircut-day" id="dreamDayLabel">—</span>
     </div>
-    <div class="haircut-body">
-      <div id="moonIntro">—</div>
-      <ul class="moon-list" id="moonList"></ul>
-      <div class="moon-note" id="moonNote"></div>
-    </div>
+    <div class="haircut-body"><b>تعبیر خوابی که امشب می‌بینید:</b><div id="dreamBody" style="margin-top:6px">—</div><div class="dream-note"><b>نکته قابل ذکر:</b> شرایط و عوامل مختلفی برای تعبیر خواب وجود دارد (روحیات معنوی شخص، نوع غذا پرخوری یا کم خوری، اعمال و سکنات فرد، ساعات و وقت خواب و…)</div></div>
   </div>
+
 
   <div class="pt-card">
     <div class="pt-head">
@@ -3073,6 +3099,19 @@ var APP_VERSION = 1;
     bd.textContent = HIJAMA_TEXTS[String(d)] || '—';
   }
 
+  /* ===== ذکر روز ===== */
+  const ZEKR_DAYS = [["یکشنبه", "یا ذَا الْجَلالِ وَالْإِکْرام", "۱۰۰ مرتبه", "یا فَتّاح", "۴۸۹ مرتبه", "فتح و نصرت یافتن"], ["دوشنبه", "یا قاضِیَ الْحاجات", "۱۰۰ مرتبه", "یا لَطیف", "۱۲۹ مرتبه", "یافتن مال کثیر"], ["سه‌شنبه", "یا أَرْحَمَ الرّاحِمین", "۱۰۰ مرتبه", "یا قابِض", "۹۰۳ مرتبه", "رسیدن به آرزوها"], ["چهارشنبه", "یا حَیُّ یا قَیُّوم", "۱۰۰ مرتبه", "یا مُتَعال", "۵۴۱ مرتبه", "عزّت در دین"], ["پنجشنبه", "لا إِلهَ إِلَّا اللهُ الْمَلِکُ الْحَقُّ الْمُبین", "", "یا رَزّاق", "۳۰۸ مرتبه", "رزق فراوان"], ["جمعه", "اللّهُمَّ صَلِّ عَلی مُحَمَّدٍ وَآلِ مُحَمَّدٍ وَعَجِّلْ فَرَجَهُم", "۱۰۰ مرتبه", "یا نور", "۲۵۶ مرتبه", "عزیز شدن در چشم خلایق"], ["شنبه", "یا رَبَّ الْعالَمین", "۱۰۰ مرتبه", "یا غَنِیّ", "۱۰۶۰ مرتبه", "غنی و بی‌نیاز شدن"]];
+  function renderZekr(info){
+    const el = document.getElementById('zekrMain'); if(!el) return;
+    const z = ZEKR_DAYS[new Date(info.gy, info.gm-1, info.gd, 12).getDay()];
+    document.getElementById('zekrDayLabel').textContent = 'روز ' + z[0];
+    el.textContent = z[1];
+    document.getElementById('zekrCount').innerHTML = z[2] ? ('<span>' + z[2] + '</span>') : '';
+    document.getElementById('zekrSubhName').textContent = z[3];
+    document.getElementById('zekrSubhCount').textContent = z[4];
+    document.getElementById('zekrSubhBenefit').textContent = 'موجب ' + z[5] + ' می‌شود.';
+  }
+
   /* ===== قمر در برج (محاسبهٔ تقریبی؛ برای عقرب از جدول دقیق SCORPIO_ROWS استفاده می‌شود) ===== */
   const MOON_SIGNS = [["حمل", ["ختنه نوزاد", "آغاز درمان و معالجه", "ارسال کالاهای تجاری به مشتری", "لباس نو پوشیدن", "صید و شکار و ماهی گیری", "خرید مایحتاج زندگی"]], ["ثور", ["رفتن به تفریحات سالم", "درختکاری", "فروش احشام و حیوانات", "نامه نگاری و مکاتبات"]], ["جوزا", ["خرید کالا و ملک", "دیدار مسولین و روسا", "مبادله سند و قولنامه", "ارسال جنس به مشتری", "لباس نو پوشیدن", "شروع نگارش کتاب و مقاله", "امور تعلیمی و آموزشی"]], ["سرطان", ["درختکاری", "کندن چاه و قنات", "بذر افشانی", "خرید و سفارش جنس", "معاملات ملکی", "آبرسانی"]], ["اسد", ["عهد و پیمان بستن با رقیب", "خرید احشام", "فصد و خون دادن", "آغاز درمان و معالجه", "کندن چاه و جوی", "جابجایی و نقل و انتقال"]], ["سنبله", ["تعلیم و تعلم و امور آموزشی", "امور زراعی و کشاورزی", "ارسال جنس به مشتری"]], ["میزان", ["خواستگاری عقد و ازدواج", "آغاز معالجه و درمان", "فروش و تبدیل طلا و جواهرات"]], ["عقرب", ["کندن چاه و جوی", "درختکاری و جابه جا کردن آن", "از شیر گرفتن کودک", "تحقیق و تفحص", "بذر افشانی و کاشت", "آبیاری", "خرید زمین کشاورزی و باغ", "جراحی چشم", "کشیدن دندان", "خارج کردن زوائد بدن"]], ["قوس", ["شروع کسب و کار", "نقل و انتقال و جابجایی", "رفتن به خانه نو", "بردن جهاز عروس", "شراکت و امور شراکتی", "تعلیم و تعلم"]], ["جدی", ["عمل جراحی", "آغاز درمان و معالجه", "تشکیل تعاونی ها و امور مشارکتی", "برداشت محصولات کشاورزی", "بذر پاشی و کاشت", "وام و قرض دادن و گرفتن", "شکار و صید و ماهیگیری"]], ["دلو", ["آغاز بنایی و خشت بنا نهادن", "درختکاری", "امور کشاورزی و زراعی", "ختنه نوزاد", "شراکت و امور شراکتی", "کندن چاه و کانال"]], ["حوت", ["صید و شکار و دام گذاری", "بذر افشانی و کاشت", "آغاز امور آموزشی و تعلیمی", "دادن سفارش جنس", "آغاز درمان و معالجه", "از شیر گرفتن کودک", "دیدار بزرگان", "ختنه نوزاد", "ارسال کالاهای تجاری", "خرید لوازم"]]];
   function moonLonAt(ms){
@@ -3122,6 +3161,7 @@ var APP_VERSION = 1;
     renderDream(info);
     renderHijama(info);
     renderMoonSign(info);
+    renderZekr(info);
     const dayLabel = document.getElementById('haircutDayLabel');
     const body = document.getElementById('haircutBody');
     if(!dayLabel || !body) return;
