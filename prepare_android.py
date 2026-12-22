@@ -205,6 +205,9 @@ def patch_manifest():
     for perm in ('android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION'):
         if perm not in text:
             add.append('    <uses-permission android:name="%s" />' % perm)
+    for perm in ('android.permission.USE_FULL_SCREEN_INTENT',):
+        if perm not in text:
+            add.append('    <uses-permission android:name="%s" />' % perm)
     for perm in ('android.permission.POST_NOTIFICATIONS', 'android.permission.FOREGROUND_SERVICE',
                  'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK', 'android.permission.WAKE_LOCK',
                  'android.permission.RECEIVE_BOOT_COMPLETED', 'android.permission.USE_EXACT_ALARM',
@@ -225,6 +228,13 @@ def patch_manifest():
                 '            </intent-filter>\n'
                 '        </receiver>\n')
         text = text.replace('</application>', comp + '    </application>')
+    if 'AdhanScreenActivity' not in text and '</application>' in text:
+        scr = ('        <activity android:name=".AdhanScreenActivity" android:exported="false" '
+               'android:launchMode="singleTask" android:taskAffinity="" android:excludeFromRecents="true" '
+               'android:showWhenLocked="true" android:turnScreenOn="true" '
+               'android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />\n')
+        text = text.replace('</application>', scr + '    </application>')
+        add.append('')
     need = [os.path.join('android','app','src','main','res',d,n) for d,n in
             (('xml','calendar_widget_info.xml'),('layout','widget_calendar.xml'),
              ('drawable','widget_bg.xml'),('values','widget_strings.xml'))]
