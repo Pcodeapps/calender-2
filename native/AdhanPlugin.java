@@ -46,6 +46,17 @@ public class AdhanPlugin extends Plugin {
         call.resolve();
     }
 
+    /** بخشی که کاربر از صفحهٔ اذان زده (qibla / dhikr / rakat)؛ یک بار خوانده می‌شود و پاک می‌شود */
+    @PluginMethod
+    public void getPendingOpen(PluginCall call) {
+        android.content.SharedPreferences sp = getContext().getSharedPreferences(AdhanScheduler.PREFS, 0);
+        String v = sp.getString("pending_open", "");
+        if (v != null && v.length() > 0) sp.edit().remove("pending_open").apply();
+        JSObject o = new JSObject();
+        o.put("target", v == null ? "" : v);
+        call.resolve(o);
+    }
+
     @PluginMethod
     public void cancel(PluginCall call) {
         AdhanScheduler.save(getContext(), "[]", "", "");

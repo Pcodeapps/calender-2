@@ -27,7 +27,9 @@ public class AdhanService extends Service {
     /** آیا اذان همین الان در حال پخش است؟ (برنامه برای نمایش دکمهٔ «توقف اذان» می‌پرسد) */
     static volatile boolean playing = false;
     private String lastName = "اذان";
-    static final String CHANNEL = "adhan_channel";
+    /** نام اذانِ در حال پخش (صفحهٔ اذان از آن می‌خواند) */
+    static volatile String curName = "اذان";
+    static final String CHANNEL = "adhan_channel_v2";
     static final int NOTIF_ID = 7731;
 
     private MediaPlayer player;
@@ -56,15 +58,18 @@ public class AdhanService extends Service {
         }
         if (ACTION_REPOST.equals(action)) {
             // کاربر اعلان اذان را کنار زد؛ تا وقتی اذان پخش می‌شود دوباره نمایشش می‌دهیم
-            if (playing && player != null) showNotification(lastName);
+            if (playing && player != null) showNotification(lastName, false);
             return START_NOT_STICKY;
         }
         AdhanScheduler.log(this, "سرویس اذان شروع شد");
         String name = intent == null ? null : intent.getStringExtra("name");
         if (name == null || name.length() == 0) name = "اذان";
         lastName = name;
+        curName = name;
+        boolean firstStart = !playing;
         playing = true;
-        showNotification(name);
+        showNotification(name, firstStart);
+        if (firstStart) openScreenDirect(name);
         long nowMs = System.currentTimeMillis();
         if (player != null && nowMs - lastStart < 90000L) {
             return START_NOT_STICKY;   // already playing (alarm + app tick at the same minute)
@@ -74,10 +79,22 @@ public class AdhanService extends Service {
         return START_NOT_STICKY;
     }
 
-    private void showNotification(String name) {
+    /** اگر سیستم اجازه بدهد (مثلاً برنامه روی صفحه است) صفحهٔ اذان را مستقیم باز می‌کنیم؛ وگرنه اعلانِ تمام‌صفحه این کار را می‌کند */
+    private void openScreenDirect(String name) {
+        try {
+            Intent i = new Intent(this, AdhanScreenActivity.class);
+            i.putExtra("name", name);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(i);
+        } catch (Exception e) {
+            // ignore
+        }
+    }
+
+    private void showNotification(String name, boolean full) {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm != null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "اذان", NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "اذان", NotificationManager.IMPORTANCE_HIGH);
             ch.setSound(null, null);
             nm.createNotificationChannel(ch);
         }
@@ -87,11 +104,10 @@ public class AdhanService extends Service {
         Intent rep = new Intent(this, AdhanService.class);
         rep.setAction(ACTION_REPOST);
         PendingIntent delPi = PendingIntent.getService(this, 3, rep, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        PendingIntent openPi = null;
-        Intent launch = getPackageManager().getLaunchIntentForPackage(getPackageName());
-        if (launch != null) {
-            openPi = PendingIntent.getActivity(this, 2, launch, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        }
+        Intent scr = new Intent(this, AdhanScreenActivity.class);
+        scr.putExtra("name", name);
+        scr.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent openPi = PendingIntent.getActivity(this, 2, scr, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
             b = new Notification.Builder(this, CHANNEL);
@@ -114,7 +130,12 @@ public class AdhanService extends Service {
             b.setCustomContentView(rv);
             b.setCustomBigContentView(rv);
         }
-        if (openPi != null) b.setContentIntent(openPi);
+        b.setContentIntent(openPi);
+        if (full) {
+            b.setFullScreenIntent(openPi, true);
+            b.setCategory(Notification.CATEGORY_ALARM);
+        }
+        b.setOnlyAlertOnce(true);
         Notification n = b.build();
         try {
             if (Build.VERSION.SDK_INT >= 29) {
@@ -135,6 +156,7 @@ public class AdhanService extends Service {
 
     private void startPlayback() {
         releasePlayer();
+        prepared = false;
         try {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             if (pm != null && wake == null) {
@@ -174,7 +196,8 @@ public class AdhanService extends Service {
             player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
                 public void onPrepared(MediaPlayer mp) {
-                    mp.start();
+                    prepared = true;
+                    if (!pausedByInterrupt) mp.start();
                     AdhanScheduler.log(AdhanService.this, "پخش صدا شروع شد");
                 }
             });
@@ -214,6 +237,7 @@ public class AdhanService extends Service {
         }
         triedFallback = true;
         releasePlayer();
+        prepared = false;
         try {
             Uri u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
             player = new MediaPlayer();
@@ -221,7 +245,8 @@ public class AdhanService extends Service {
             player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
                 public void onPrepared(MediaPlayer mp) {
-                    mp.start();
+                    prepared = true;
+                    if (!pausedByInterrupt) mp.start();
                 }
             });
             player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
@@ -252,41 +277,45 @@ public class AdhanService extends Service {
         }
     }
 
-    /* ===== قطع اذان: دکمهٔ صدا، پخش آهنگ از برنامهٔ دیگر، تماس ورودی/خروجی ===== */
+    /* ===== مکث و ادامهٔ اذان: تماس تلفنی و پخش آهنگ/ویدیو از برنامهٔ دیگر ===== */
     private long watchStart = 0;
     private android.media.AudioManager watchAm;
     private android.media.AudioManager.OnAudioFocusChangeListener focusListener;
     private android.media.AudioFocusRequest focusReq;
-    private android.content.BroadcastReceiver volRx;
-    private Runnable callPoll;
+    private Runnable watchPoll;
+    private boolean pausedByInterrupt = false;
+    private boolean prepared = false;
+    private int calmPolls = 0;
 
-    private void interrupted(String why) {
-        if (!playing) return;
-        AdhanScheduler.log(this, "اذان قطع شد: " + why);
-        shutdown();
+    private void pauseForInterrupt(String why) {
+        if (!playing || pausedByInterrupt) return;
+        pausedByInterrupt = true;
+        calmPolls = 0;
+        try {
+            if (player != null && prepared && player.isPlaying()) player.pause();
+        } catch (Exception e) {
+            // ignore
+        }
+        AdhanScheduler.log(this, "اذان مکث شد: " + why);
     }
 
-    private void startInterruptWatch() {
-        stopInterruptWatch();
+    private void resumeAfterInterrupt() {
+        if (!pausedByInterrupt) return;
+        pausedByInterrupt = false;
+        calmPolls = 0;
         watchStart = System.currentTimeMillis();
+        requestWatchFocus();
         try {
-            watchAm = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (player != null && prepared) player.start();
         } catch (Exception e) {
-            watchAm = null;
+            // ignore
         }
+        AdhanScheduler.log(this, "اذان ادامه پیدا کرد");
+    }
+
+    private void requestWatchFocus() {
         if (watchAm == null) return;
-        // ۱) پخش صدای برنامهٔ دیگر (آهنگ، ویدیو، ...) یا تماس ← از دست رفتن فوکوس صدا
         try {
-            focusListener = new android.media.AudioManager.OnAudioFocusChangeListener() {
-                @Override
-                public void onAudioFocusChange(int change) {
-                    if (System.currentTimeMillis() - watchStart < 2500L) return;
-                    if (change == android.media.AudioManager.AUDIOFOCUS_LOSS
-                            || change == android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                        interrupted("برنامهٔ دیگری صدا پخش کرد");
-                    }
-                }
-            };
             if (Build.VERSION.SDK_INT >= 26) {
                 focusReq = new android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
                         .setAudioAttributes(new AudioAttributes.Builder()
@@ -302,40 +331,61 @@ public class AdhanService extends Service {
         } catch (Exception e) {
             // ignore
         }
-        // ۲) دکمهٔ بلند/کم کردن صدا
+    }
+
+    private void startInterruptWatch() {
+        stopInterruptWatch();
+        watchStart = System.currentTimeMillis();
+        pausedByInterrupt = false;
+        calmPolls = 0;
         try {
-            volRx = new android.content.BroadcastReceiver() {
-                @Override
-                public void onReceive(Context c, Intent i) {
-                    if (System.currentTimeMillis() - watchStart < 3000L) return; // تغییر صدای خود برنامه
-                    interrupted("دکمهٔ صدا زده شد");
-                }
-            };
-            android.content.IntentFilter f = new android.content.IntentFilter("android.media.VOLUME_CHANGED_ACTION");
-            if (Build.VERSION.SDK_INT >= 33) {
-                registerReceiver(volRx, f, Context.RECEIVER_EXPORTED);
-            } else {
-                registerReceiver(volRx, f);
-            }
+            watchAm = (android.media.AudioManager) getSystemService(Context.AUDIO_SERVICE);
         } catch (Exception e) {
-            volRx = null;
+            watchAm = null;
         }
-        // ۳) تماس ورودی/خروجی (بدون نیاز به مجوز): حالت صدای سیستم از حالت عادی خارج می‌شود
-        callPoll = new Runnable() {
+        if (watchAm == null) return;
+        // ۱) پخش صدای برنامهٔ دیگر (آهنگ، ویدیو، ...) یا تماس ← از دست رفتن فوکوس صدا ← مکث
+        focusListener = new android.media.AudioManager.OnAudioFocusChangeListener() {
+            @Override
+            public void onAudioFocusChange(int change) {
+                if (change == android.media.AudioManager.AUDIOFOCUS_LOSS
+                        || change == android.media.AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                    if (System.currentTimeMillis() - watchStart < 2500L) return;
+                    pauseForInterrupt("برنامهٔ دیگری صدا پخش کرد");
+                } else if (change == android.media.AudioManager.AUDIOFOCUS_GAIN) {
+                    try {
+                        if (pausedByInterrupt && watchAm != null
+                                && watchAm.getMode() == android.media.AudioManager.MODE_NORMAL) resumeAfterInterrupt();
+                    } catch (Exception e) {
+                        // ignore
+                    }
+                }
+            }
+        };
+        requestWatchFocus();
+        // ۲) هر ۷۰۰ میلی‌ثانیه: تماس (حالت صدای سیستم) ← مکث؛ تمام شدن تماس/آهنگ ← ادامه
+        //    دکمه‌های صدا عمداً کاری با اذان ندارند و فقط بلندی آن را تغییر می‌دهند.
+        watchPoll = new Runnable() {
             @Override
             public void run() {
                 try {
-                    if (watchAm != null && watchAm.getMode() != android.media.AudioManager.MODE_NORMAL) {
-                        interrupted("تماس تلفنی");
-                        return;
+                    if (watchAm != null && playing) {
+                        boolean inCall = watchAm.getMode() != android.media.AudioManager.MODE_NORMAL;
+                        if (!pausedByInterrupt) {
+                            if (inCall && System.currentTimeMillis() - watchStart > 1500L) pauseForInterrupt("تماس تلفنی");
+                        } else {
+                            boolean busy = inCall || watchAm.isMusicActive();
+                            calmPolls = busy ? 0 : calmPolls + 1;
+                            if (calmPolls >= 3) resumeAfterInterrupt();
+                        }
                     }
                 } catch (Exception e) {
                     // ignore
                 }
-                if (playing) handler.postDelayed(this, 600L);
+                if (playing) handler.postDelayed(this, 700L);
             }
         };
-        handler.postDelayed(callPoll, 1500L);
+        handler.postDelayed(watchPoll, 1500L);
     }
 
     private void stopInterruptWatch() {
@@ -352,13 +402,8 @@ public class AdhanService extends Service {
         }
         focusReq = null;
         focusListener = null;
-        try {
-            if (volRx != null) unregisterReceiver(volRx);
-        } catch (Exception e) {
-            // ignore
-        }
-        volRx = null;
-        callPoll = null;
+        watchPoll = null;
+        pausedByInterrupt = false;
     }
 
     private void shutdown() {
