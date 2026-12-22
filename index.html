@@ -1682,6 +1682,30 @@ var APP_VERSION = 1;
 #qiblaView .readout{ display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; max-width:340px; margin:4px auto 16px; }
 #qiblaView .pill{ min-width:0; border-radius:14px; border-color:rgba(212,175,55,.28); }
 #qiblaView .pill .value{ font-size:16px; }
+
+  /* ---- chips panel ---- */
+  .chips-panel{margin:0 0 14px;padding:12px 12px 10px;border-radius:18px;background:var(--card);border:1px solid var(--line);}
+  .chips-hint{font-size:11.5px;color:var(--text-dim);text-align:center;margin-bottom:10px;line-height:1.7;}
+  .chips-row{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;}
+  .chip-btn{display:inline-flex;align-items:center;gap:5px;font-family:inherit;font-size:12.5px;padding:6px 11px;border-radius:999px;background:var(--card-2,rgba(255,255,255,.06));color:var(--text);border:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.3;}
+  .chip-btn svg,.chip-btn img{width:18px!important;height:18px!important;flex:none;}
+  .chip-btn.on{border-color:var(--gold);color:var(--gold);background:rgba(255,255,255,.08);}
+  .hc-chip{display:none;margin:10px 0 0 !important;}
+  .hc-chip.open{display:block;}
+  .hc-chip .haircut-head .title svg,.hc-chip .haircut-head .title img{width:24px!important;height:24px!important;}
+
+  /* ---- background image option ---- */
+  .bgimg-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .bgimg-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:16px;background:var(--card);border:2px solid var(--line);color:var(--text);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .bgimg-opt.on{border-color:var(--gold);}
+  .bgimg-ic{width:54px;height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;background:var(--card-2,rgba(255,255,255,.06));background-size:cover;background-position:center;border:1px solid var(--line);}
+  .bgimg-t{font-size:13px;font-weight:700;}
+  .bgimg-s{font-size:11px;color:var(--text-dim);}
+  html.has-userbg{
+    background-image:var(--userbg-scrim,none),var(--userbg) !important;
+    background-size:100% 100%,cover !important;background-position:0 0,center !important;
+    background-repeat:no-repeat !important;background-attachment:fixed,fixed !important;
+  }
 </style>
   <!-- Capacitor runtime (only active inside APK) -->
   <script>
@@ -1808,18 +1832,7 @@ var APP_VERSION = 1;
       </div>
     </div>
   </div>
-  <!-- قمر در برج -->
-  <div class="haircut-card" id="moonCard">
-    <div class="haircut-head">
-      <span class="title">🌙 قمر در برج</span>
-      <span class="haircut-day" id="moonDayLabel">—</span>
-    </div>
-    <div class="haircut-body">
-      <div id="moonIntro">—</div>
-      <ul class="moon-list" id="moonList"></ul>
-      <div class="moon-note" id="moonNote"></div>
-    </div>
-  </div>
+  <!-- پنل کلیدهای توضیحات -->
   <!-- قمر در عقرب (فقط در بازهٔ زمانی آن نمایش داده می‌شود) -->
   <div class="scorpio-card" id="scorpioCard" style="display:none;">
     <div class="scorpio-head">
@@ -1830,8 +1843,24 @@ var APP_VERSION = 1;
     <div class="scorpio-end" id="scorpioEnd"></div>
   </div>
 
+  <div class="chips-panel" id="chipsPanel">
+    <div class="chips-hint">برای دیدن توضیحات هر بخش، روی کلید آن بزنید.</div>
+    <div class="chips-row" id="chipsRow"></div>
+    <div class="chips-cards" id="chipsCards">
+  <!-- قمر در برج -->
+  <div class="hc-chip haircut-card" id="moonCard">
+    <div class="haircut-head">
+      <span class="title">🌙 قمر در برج</span>
+      <span class="haircut-day" id="moonDayLabel">—</span>
+    </div>
+    <div class="haircut-body">
+      <div id="moonIntro">—</div>
+      <ul class="moon-list" id="moonList"></ul>
+      <div class="moon-note" id="moonNote"></div>
+    </div>
+  </div>
   <!-- ساعت استخاره -->
-  <div class="haircut-card" id="istikharaCard">
+  <div class="hc-chip haircut-card" id="istikharaCard">
     <div class="haircut-head">
       <span class="title"><img src="data:image/webp;base64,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" width="34" height="34" alt="" style="vertical-align:middle"> ساعت استخاره</span>
       <span class="haircut-day" id="istikharaDayLabel">—</span>
@@ -1840,7 +1869,7 @@ var APP_VERSION = 1;
   </div>
 
   <!-- Haircut recommendation -->
-  <div class="haircut-card">
+  <div class="hc-chip haircut-card">
     <div class="haircut-head">
       <span class="title">✂️ اصلاح سر و صورت</span>
       <span class="haircut-day" id="haircutDayLabel">—</span>
@@ -1849,7 +1878,7 @@ var APP_VERSION = 1;
   </div>
 
   <!-- حجامت -->
-  <div class="haircut-card" id="hijamaCard">
+  <div class="hc-chip haircut-card" id="hijamaCard">
     <div class="haircut-head">
       <span class="title">🩸 حجامت</span>
       <span class="haircut-day" id="hijamaDayLabel">—</span>
@@ -1858,7 +1887,7 @@ var APP_VERSION = 1;
   </div>
 
   <!-- Nail clipping -->
-  <div class="haircut-card">
+  <div class="hc-chip haircut-card">
     <div class="haircut-head">
       <span class="title"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" style="vertical-align:middle"> <defs> <linearGradient id="nc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset=".5" stop-color="#b9c1c8"/><stop offset="1" stop-color="#7f8a93"/></linearGradient> <linearGradient id="nc2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8d98a1"/><stop offset=".5" stop-color="#dfe4e8"/><stop offset="1" stop-color="#9aa4ad"/></linearGradient> </defs> <path d="M5 44 Q5 40 9 39 L54 27 L60 31 L58 37 L14 53 Q6 54 5 48 Z" fill="url(#nc1)" stroke="#5f6a73" stroke-width="1.3" stroke-linejoin="round"/> <path d="M22 45 L50 34" stroke="#6c7780" stroke-width="1" stroke-dasharray="1.5 1.5" fill="none"/> <path d="M10 42 L53 7 Q56 5 58 8 L59 11 Q59 13 57 14 L21 46 Z" fill="url(#nc2)" stroke="#5f6a73" stroke-width="1.3" stroke-linejoin="round"/> <circle cx="14" cy="42" r="5" fill="#cfd5da" stroke="#5f6a73" stroke-width="1.3"/> <circle cx="14" cy="42" r="2" fill="#7b868f"/> <ellipse cx="54" cy="31" rx="2.6" ry="2" fill="#fff" stroke="#5f6a73" stroke-width="1" transform="rotate(-20 54 31)"/> </svg> ناخن گرفتن</span>
       <span class="haircut-day" id="nailDayLabel">—</span>
@@ -1867,7 +1896,7 @@ var APP_VERSION = 1;
   </div>
 
   <!-- Sewing -->
-  <div class="haircut-card">
+  <div class="hc-chip haircut-card">
     <div class="haircut-head">
       <span class="title">🧵 دوخت و دوز</span>
       <span class="haircut-day" id="sewDayLabel">—</span>
@@ -1876,7 +1905,7 @@ var APP_VERSION = 1;
   </div>
 
   <!-- تعبیر خواب -->
-  <div class="haircut-card" id="dreamCard">
+  <div class="hc-chip haircut-card" id="dreamCard">
     <div class="haircut-head">
       <span class="title">😴 تعبیر خواب</span>
       <span class="haircut-day" id="dreamDayLabel">—</span>
@@ -1884,6 +1913,9 @@ var APP_VERSION = 1;
     <div class="haircut-body"><b>تعبیر خوابی که امشب می‌بینید:</b><div id="dreamBody" style="margin-top:6px">—</div><div class="dream-note"><b>نکته قابل ذکر:</b> شرایط و عوامل مختلفی برای تعبیر خواب وجود دارد (روحیات معنوی شخص، نوع غذا پرخوری یا کم خوری، اعمال و سکنات فرد، ساعات و وقت خواب و…)</div></div>
   </div>
 
+
+    </div>
+  </div>
 
   <div class="pt-card">
     <div class="pt-head">
@@ -2018,7 +2050,13 @@ var APP_VERSION = 1;
     <span class="view-title">تم‌ها</span>
   </div>
   <div class="view-body"><div style="color:var(--text-dim);font-size:13px;margin-bottom:14px;line-height:1.9;">یکی از تم‌ها را انتخاب کنید. تم انتخابی در برنامه ذخیره می‌شود.</div>
-  <div style="font-weight:700;color:var(--gold-soft);margin:2px 2px 10px;font-size:14px;">تم برنامه</div>
+  <div style="font-weight:700;color:var(--gold-soft);margin:2px 2px 10px;font-size:14px;">تصویر پس‌زمینه</div>
+  <div class="bgimg-row" id="bgImgRow">
+    <button type="button" class="bgimg-opt" id="bgOptApp"><span class="bgimg-ic">🏛</span><span class="bgimg-t">خود برنامه</span><span class="bgimg-s">کاشی‌های تم انتخابی</span></button>
+    <button type="button" class="bgimg-opt" id="bgOptGallery"><span class="bgimg-ic" id="bgGalleryIc">🖼</span><span class="bgimg-t">انتخاب از گالری</span><span class="bgimg-s" id="bgGalleryS">یک عکس از گوشی</span></button>
+  </div>
+  <input type="file" accept="image/*" id="bgFileInput" style="display:none">
+  <div style="font-weight:700;color:var(--gold-soft);margin:22px 2px 10px;font-size:14px;">تم برنامه</div>
   <div id="themeGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"></div>
   <div style="font-weight:700;color:var(--gold-soft);margin:22px 2px 6px;font-size:14px;">تم اعلان</div>
   <div style="color:var(--text-dim);font-size:12.5px;margin-bottom:12px;line-height:1.8;">رنگ اعلان تاریخ روزانه (در نوار اعلان‌ها) را جدا انتخاب کنید. «مثل برنامه» یعنی هر تمی که برای برنامه انتخاب کرده‌اید.</div>
@@ -3845,6 +3883,10 @@ var APP_VERSION = 1;
         nail: NAIL_SHORT[WEEKDAYS.indexOf(info.weekday)] || '',
         sew: SEW_SHORT[WEEKDAYS.indexOf(info.weekday)] || ''
       };
+      try{
+        var zz = ZEKR_DAYS[d.getDay()];
+        o.zk = zz[1]; o.zc = zz[2]; o.zs = zz[3]; o.zsc = zz[4]; o.zsb = 'موجب ' + zz[5] + ' می‌شود.';
+      }catch(e){}
       if(currentCity){
         var t = computePrayerTimes(gy, gm, gd, currentCity.lat, currentCity.lng);
         o.t = { fajr: t.fajr, sunrise: t.sunrise, dhuhr: t.dhuhr, sunset: t.sunset, maghrib: t.maghrib, midnight: t.midnight };
@@ -5878,6 +5920,32 @@ var APP_VERSION = 1;
     window.__adhanBarTick = tick;
   })();
 
+  /* ===== رفتن به بخشی که کاربر در صفحهٔ اذان (روی قفل گوشی) زده است ===== */
+  (function(){
+    const MAP = { qibla: 'menuQibla', dhikr: 'menuDhikr', rakat: 'menuRakat' };
+    function openSection(t){
+      const id = MAP[t]; if(!id) return false;
+      const el = document.getElementById(id);
+      if(!el) return false;
+      try{ el.click(); }catch(e){ return false; }
+      return true;
+    }
+    window.__openSection = openSection;
+    function check(){
+      if(!IS_NATIVE || !nativeAdhan || typeof nativeAdhan.getPendingOpen !== 'function') return;
+      try{
+        nativeAdhan.getPendingOpen().then(function(r){ if(r && r.target) openSection(r.target); }).catch(function(){});
+      }catch(e){}
+    }
+    setTimeout(check, 1200);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(check, 250); });
+    window.addEventListener('focus', function(){ setTimeout(check, 250); });
+    try{
+      const cap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if(cap && cap.addListener) cap.addListener('appStateChange', function(st){ if(st && st.isActive) setTimeout(check, 250); });
+    }catch(e){}
+  })();
+
   function askNotifPermission(){
     if(IS_NATIVE && nativeAdhan){ try{ nativeAdhan.requestNotifPermission(); }catch(e){} }
   }
@@ -5920,7 +5988,7 @@ var APP_VERSION = 1;
           /* سرویس بومی پخش می‌کند؛ اگر آلارم بومی همین لحظه هم رسیده باشد، سرویس تکراری را نادیده می‌گیرد */
           ensureNativeFile().then(function(file){
             const m = muezzinList.find(function(x){ return x.id === adhanSettings.selectedId; });
-            return nativeAdhan.playNow({ name: 'اذان', file: file || '', url: (m && m.url) || DEFAULT_URL });
+            return nativeAdhan.playNow({ name: ({fajr:'اذان صبح',dhuhr:'اذان ظهر',maghrib:'اذان مغرب'})[key] || 'اذان', file: file || '', url: (m && m.url) || DEFAULT_URL });
           }).catch(function(){ nativeFailed = true; playAdhan(); });
         } else playAdhan();
       }
@@ -7926,6 +7994,88 @@ window.appAlert = function(msg){
   }
   var m = document.getElementById('menuTheme');
   if(m) m.addEventListener('click', function(){ render(); window.showView('themeView'); });
+})();
+</script>
+<script>
+(function(){
+  function init(){
+    var row=document.getElementById('chipsRow'),box=document.getElementById('chipsCards');
+    if(!row||!box||row.children.length)return;
+    var cards=box.querySelectorAll('.hc-chip');
+    cards.forEach(function(c){
+      var t=c.querySelector('.haircut-head .title');if(!t)return;
+      var b=document.createElement('button');b.type='button';b.className='chip-btn';
+      b.innerHTML=t.innerHTML;
+      b.addEventListener('click',function(){
+        var was=c.classList.contains('open');
+        cards.forEach(function(x){x.classList.remove('open');});
+        row.querySelectorAll('.chip-btn').forEach(function(x){x.classList.remove('on');});
+        if(!was){c.classList.add('open');b.classList.add('on');}
+      });
+      row.appendChild(b);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script>
+(function(){
+  var K='app_bgimg';
+  function get(){try{return localStorage.getItem(K)||'';}catch(e){return '';}}
+  function put(v){try{if(v)localStorage.setItem(K,v);else localStorage.removeItem(K);return true;}catch(e){return false;}}
+  var st=document.createElement('style');st.id='userBgVars';document.head.appendChild(st);
+  function apply(){
+    var d=get(),h=document.documentElement;
+    if(d){
+      st.textContent='html.has-userbg{--userbg:url("'+d+'");--userbg-scrim:linear-gradient(180deg,color-mix(in srgb,var(--bg-mid) 38%,transparent),color-mix(in srgb,var(--bg-mid) 28%,transparent));}';
+      h.classList.add('has-userbg');
+    }else{st.textContent='';h.classList.remove('has-userbg');}
+    ui();
+  }
+  function ui(){
+    var d=get(),a=document.getElementById('bgOptApp'),g=document.getElementById('bgOptGallery'),ic=document.getElementById('bgGalleryIc'),gs=document.getElementById('bgGalleryS');
+    if(!a||!g)return;
+    a.classList.toggle('on',!d);g.classList.toggle('on',!!d);
+    if(d){ic.style.backgroundImage='url("'+d+'")';ic.textContent='';gs.textContent='برای تغییر عکس بزنید';}
+    else{ic.style.backgroundImage='';ic.textContent='🖼';gs.textContent='یک عکس از گوشی';}
+  }
+  function shrink(file,cb){
+    var r=new FileReader();
+    r.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        function mk(max,q){
+          var sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+          c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+          c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q);
+        }
+        var out=mk(1400,.82);
+        if(out.length>1500000)out=mk(1000,.7);
+        cb(out);
+      };
+      im.onerror=function(){cb('');};
+      im.src=r.result;
+    };
+    r.onerror=function(){cb('');};
+    r.readAsDataURL(file);
+  }
+  function wire(){
+    var a=document.getElementById('bgOptApp'),g=document.getElementById('bgOptGallery'),inp=document.getElementById('bgFileInput');
+    if(!a||!g||!inp)return;
+    a.addEventListener('click',function(){put('');apply();});
+    g.addEventListener('click',function(){inp.value='';inp.click();});
+    inp.addEventListener('change',function(){
+      var f=inp.files&&inp.files[0];if(!f)return;
+      shrink(f,function(d){
+        if(!d){alert('خواندن عکس ممکن نشد.');return;}
+        if(!put(d)){alert('حافظهٔ برنامه برای این عکس کافی نیست؛ عکس کوچک‌تری انتخاب کنید.');return;}
+        apply();
+      });
+    });
+    ui();
+  }
+  apply();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
 })();
 </script>
 </body>
