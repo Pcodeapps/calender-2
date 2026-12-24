@@ -1783,6 +1783,7 @@ var APP_VERSION = 1;
       <button class="tool-btn" id="btnToday">⦿ امروز</button>
       <button class="tool-btn" id="btnGoto">⊙ رفتن به تاریخ</button>
       <button class="tool-btn" id="btnSearchOcc">🔍 جستجوی مناسبت‌ها</button>
+      <button class="tool-btn" id="btnHijriFix">🌙 ثبت تاریخ قمری امروز</button>
       <button class="tool-btn occ-admin" id="btnAddOcc" style="display:none;">＋ اضافه کردن مناسبت</button>
       <button class="tool-btn occ-admin" id="btnEditOcc" style="display:none;">✎ ویرایش مناسبت‌ها</button>
     </div>
@@ -2756,15 +2757,44 @@ var APP_VERSION = 1;
   /* جدول آغاز ماه‌های قمری طبق تقویم رسمی ایران (رؤیت هلال) — [سال شمسی، ماه، روز] اول هر ماه */
   const HIJRI_OFFICIAL = {1448:[[1405,3,26],[1405,4,25],[1405,5,23],[1405,6,22],[1405,7,20],[1405,8,20],[1405,9,20],[1405,10,20],[1405,11,19],[1405,12,19],[1406,1,19]]};
   const _hOv = {}, _hStarts = [];
-  (function(){
+  let _hFix = null;   /* اصلاح آغاز ماه قمری از سرور: {hy,hm,s:[gy,gm,gd]} */
+  function hfixClean(o){
+    if(!o || typeof o !== 'object' || o.none) return null;
+    const hy=+o.hy, hm=+o.hm, s=o.s;
+    if(!(hy>=1400 && hy<=1500 && hm>=1 && hm<=12) || !Array.isArray(s) || s.length!==3) return null;
+    const g=[+s[0],+s[1],+s[2]];
+    if(!(g[0]>=2000 && g[0]<=2100 && g[1]>=1 && g[1]<=12 && g[2]>=1 && g[2]<=31)) return null;
+    return {hy:hy,hm:hm,s:g};
+  }
+  function buildHijriTables(){
+    for(const k in _hOv) delete _hOv[k];
+    _hStarts.length = 0;
     for(const hy in HIJRI_OFFICIAL){
       HIJRI_OFFICIAL[hy].forEach((j,i)=>{
         const jd = gregorianToJDN.apply(null, toGregorian(j[0],j[1],j[2])) + 1; /* هم‌مقیاس با islamicToJDN */
         _hOv[hy*100+i+1] = jd; _hStarts.push([jd, +hy, i+1]);
       });
     }
+    if(_hFix){
+      const key = _hFix.hy*100 + _hFix.hm;
+      const startJ = gregorianToJDN(_hFix.s[0],_hFix.s[1],_hFix.s[2]) + 1;
+      const baseJ = _hOv[key];
+      if(baseJ === undefined){
+        if(_hStarts.length && key > _hStarts[_hStarts.length-1][1]*100 + _hStarts[_hStarts.length-1][2]){
+          _hOv[key] = startJ; _hStarts.push([startJ, _hFix.hy, _hFix.hm]);
+        }
+      } else {
+        const delta = startJ - baseJ;
+        if(delta){
+          for(const k in _hOv){ if(+k >= key) _hOv[k] += delta; }
+          _hStarts.forEach(e=>{ if(e[1]*100+e[2] >= key) e[0] += delta; });
+        }
+      }
+    }
     _hStarts.sort((a,b)=>a[0]-b[0]);
-  })();
+  }
+  try{ _hFix = hfixClean(JSON.parse(localStorage.getItem('hijri_fix_v1') || 'null')); }catch(e){ _hFix = null; }
+  buildHijriTables();
   function islamicFromJDN(jdn){
     const ISLAMIC_EPOCH = 1948440;
     if(_hStarts.length){
@@ -3387,6 +3417,88 @@ var APP_VERSION = 1;
   setInterval(occRefresh, 5 * 60 * 1000);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) occRefresh(); });
 
+  /* ================= اصلاح تاریخ قمری از سرور (kv: hijri_fix) ================= */
+  const HFIX_KEY = 'hijri_fix';
+  function hfixFetch(){
+    if(!occReady()) return Promise.reject(new Error('config'));
+    return fetch(occSbBase() + '?select=value&key=eq.' + HFIX_KEY, { headers: occSbHeaders(), cache: 'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(rows){
+        if(!rows || !rows.length) return null;
+        let v = rows[0].value;
+        if(typeof v === 'string'){ try{ v = JSON.parse(v); }catch(e){ v = null; } }
+        return hfixClean(v);
+      });
+  }
+  function hfixApply(fix){
+    const before = JSON.stringify(_hFix), after = JSON.stringify(fix);
+    _hFix = fix;
+    try{ if(fix) localStorage.setItem('hijri_fix_v1', after); else localStorage.removeItem('hijri_fix_v1'); }catch(e){}
+    if(before !== after){
+      buildHijriTables();
+      try{ const n2 = new Date(); todayInfo = describeFromGregorian(n2.getFullYear(), n2.getMonth()+1, n2.getDate(), n2); }catch(e){}
+      try{ renderTodayCard(); }catch(e){}
+      try{ renderSelectedCard(); renderCalendar(); }catch(e){}
+      try{ occRenderList(); }catch(e){}
+      try{ if(typeof window.__pushWidget === 'function') window.__pushWidget(); }catch(e){}
+    }
+  }
+  function hfixRefresh(){ hfixFetch().then(hfixApply).catch(function(){}); }
+  setTimeout(hfixRefresh, 1800);
+  setInterval(hfixRefresh, 5 * 60 * 1000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) hfixRefresh(); });
+
+  function hfixPut(valObj){
+    const h = occSbHeaders(); h['Prefer'] = 'resolution=merge-duplicates,return=minimal';
+    return fetch(occSbBase() + '?on_conflict=key', { method: 'POST', headers: h,
+      body: JSON.stringify([{ key: HFIX_KEY, value: JSON.stringify(valObj), updated_at: new Date().toISOString() }]) })
+      .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); });
+  }
+  function hfixOpenDialog(){
+    const now = new Date();
+    const cur = gregorianToHijri(now.getFullYear(), now.getMonth()+1, now.getDate());
+    const ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;';
+    const box = document.createElement('div');
+    box.style.cssText = 'width:100%;max-width:360px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:16px;direction:rtl;font-family:inherit;';
+    let opts = ''; HIJRI_MONTHS.forEach(function(n,i){ opts += '<option value="'+(i+1)+'"'+(i+1===cur[1]?' selected':'')+'>'+n+'</option>'; });
+    const fld = 'width:100%;box-sizing:border-box;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card-2,var(--card));color:var(--text);font-family:inherit;font-size:15px;';
+    box.innerHTML =
+      '<div style="font-weight:700;color:var(--gold-soft);margin-bottom:6px;">ثبت تاریخ قمری امروز</div>'+
+      '<div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.8;">تاریخ قمری فعلی برنامه: <b>'+toFa(cur[2])+' '+HIJRI_MONTHS[cur[1]-1]+' '+toFa(cur[0])+'</b><br>تاریخ درست امروز را وارد کن. فقط تاریخ قمری در همهٔ برنامه‌های عمومی عوض می‌شود.</div>'+
+      '<div style="display:flex;gap:8px;margin-bottom:12px;">'+
+        '<div style="flex:1"><div style="font-size:11px;color:var(--text-dim);margin-bottom:3px;">روز</div><input id="hfD" type="number" min="1" max="30" value="'+cur[2]+'" style="'+fld+'"></div>'+
+        '<div style="flex:2"><div style="font-size:11px;color:var(--text-dim);margin-bottom:3px;">ماه</div><select id="hfM" style="'+fld+'">'+opts+'</select></div>'+
+        '<div style="flex:1.3"><div style="font-size:11px;color:var(--text-dim);margin-bottom:3px;">سال</div><input id="hfY" type="number" value="'+cur[0]+'" style="'+fld+'"></div>'+
+      '</div>'+
+      '<div id="hfMsg" style="font-size:12px;min-height:18px;margin-bottom:8px;"></div>'+
+      '<button id="hfOk" class="goto-confirm" style="width:100%;margin-bottom:8px;">ثبت در سرور</button>'+
+      '<div style="display:flex;gap:8px;"><button id="hfDel" class="tool-btn" style="flex:1;">حذف اصلاح</button><button id="hfClose" class="tool-btn" style="flex:1;">بستن</button></div>';
+    ov.appendChild(box); document.body.appendChild(ov);
+    const msg = function(t,bad){ const m=box.querySelector('#hfMsg'); m.textContent=t; m.style.color = bad?'var(--danger)':'var(--gold-soft)'; };
+    const close = function(){ ov.remove(); };
+    ov.addEventListener('click', function(e){ if(e.target===ov) close(); });
+    box.querySelector('#hfClose').addEventListener('click', close);
+    box.querySelector('#hfOk').addEventListener('click', function(){
+      const hd = parseInt(box.querySelector('#hfD').value,10), hm = parseInt(box.querySelector('#hfM').value,10), hy = parseInt(box.querySelector('#hfY').value,10);
+      if(!(hd>=1 && hd<=30) || !(hy>=1400 && hy<=1500)){ msg('روز یا سال معتبر نیست.', true); return; }
+      const t = new Date(), sj = gregorianToJDN(t.getFullYear(), t.getMonth()+1, t.getDate()) - (hd-1);
+      const sg = jdnToGregorian(sj);
+      const fix = {hy:hy, hm:hm, s:sg};
+      msg('در حال ارسال به سرور…');
+      hfixPut({v:1, hy:hy, hm:hm, s:sg}).then(function(){
+        hfixApply(hfixClean(fix)); msg('ثبت شد. برنامه‌های عمومی تا چند دقیقه دیگر به‌روز می‌شوند.');
+        setTimeout(close, 1400);
+      }).catch(function(e){ msg('ثبت در سرور ناموفق بود ('+(e&&e.message||'خطا')+').', true); });
+    });
+    box.querySelector('#hfDel').addEventListener('click', function(){
+      msg('در حال حذف…');
+      hfixPut({v:1, none:true}).then(function(){ hfixApply(null); msg('اصلاح حذف شد و تاریخ قمری به حالت پیش‌فرض برگشت.'); setTimeout(close,1400); })
+        .catch(function(e){ msg('حذف ناموفق بود ('+(e&&e.message||'خطا')+').', true); });
+    });
+  }
+  (function(){ const b = document.getElementById('btnHijriFix'); if(b) b.addEventListener('click', hfixOpenDialog); })();
+
   /* ---- رابط ادمین ---- */
   var occSys = 'jalali';
   function occRenderList(){
@@ -3475,7 +3587,7 @@ var APP_VERSION = 1;
 
   /* ================= state ================= */
   const now = new Date();
-  const todayInfo = describeFromGregorian(now.getFullYear(), now.getMonth()+1, now.getDate(), now);
+  let todayInfo = describeFromGregorian(now.getFullYear(), now.getMonth()+1, now.getDate(), now);
 
   let viewJy = todayInfo.jy;
   let viewJm = todayInfo.jm;
