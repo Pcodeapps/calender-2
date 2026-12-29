@@ -12,9 +12,9 @@
 /* ===== به‌روزرسانی از راه دور (فقط نسخهٔ عمومی، فقط داخل اپ) =====
    APP_VERSION را هر بار که فایل جدید روی سرور می‌گذاریم یکی بالا می‌بریم. */
 var OTA_ON = false;
-var FILES_BASE = 'https://raw.githubusercontent.com/Pcode/calendar-files/main/app/';   /* محل فایل‌های سنگین (به‌روزرسانی، اعلان، مفاتیح) */
-/* ===== ذخیرهٔ داده‌ها (جلسات، هیئت‌ها، مناسبت‌ها، تاریخ قمری) روی گیت‌هاب: ریپوی Pcode/calendar-files، پوشهٔ data ===== */
-var GH_OWNER = 'Pcode', GH_REPO = 'calendar-files', GH_BRANCH = 'main', GH_DIR = 'data/';
+var FILES_BASE = 'https://raw.githubusercontent.com/Pcodeapps/calendar-files/main/app/';   /* محل فایل‌های سنگین (به‌روزرسانی، اعلان، مفاتیح) */
+/* ===== ذخیرهٔ داده‌ها (جلسات، هیئت‌ها، مناسبت‌ها، تاریخ قمری) روی گیت‌هاب: ریپوی Pcodeapps/calendar-files، پوشهٔ data ===== */
+var GH_OWNER = 'Pcodeapps', GH_REPO = 'calendar-files', GH_BRANCH = 'main', GH_DIR = 'data/';
 window.GHDATA = (function(){
   var RAW = 'https://raw.githubusercontent.com/' + GH_OWNER + '/' + GH_REPO + '/' + GH_BRANCH + '/' + GH_DIR;
   var API = 'https://api.github.com/repos/' + GH_OWNER + '/' + GH_REPO + '/contents/' + GH_DIR;
@@ -3590,10 +3590,10 @@ var APP_VERSION = 1;
       const t = box.querySelector('#ghT').value.trim();
       if(t.length < 20){ msg('توکن معتبر نیست.', true); return; }
       msg('در حال آزمایش…');
-      fetch('https://api.github.com/repos/Pcode/calendar-files', {headers:{'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json'}, cache:'no-cache'})
+      fetch('https://api.github.com/repos/Pcodeapps/calendar-files', {headers:{'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json'}, cache:'no-cache'})
         .then(function(r){
           if(r.status===401) throw new Error('توکن اشتباه یا منقضی است.');
-          if(r.status===404) throw new Error('ریپوی Pcode/calendar-files پیدا نشد یا توکن به آن دسترسی ندارد.');
+          if(r.status===404) throw new Error('ریپوی Pcodeapps/calendar-files پیدا نشد یا توکن به آن دسترسی ندارد.');
           if(!r.ok) throw new Error('خطای '+r.status);
           return r.json();
         })
@@ -8082,7 +8082,7 @@ var APP_VERSION = 1;
     function netCheck(){
       return new Promise(function(resolve){
         var done = false, t = setTimeout(function(){ if(!done){ done = true; resolve(false); } }, 5000);
-        var url = 'https://raw.githubusercontent.com/Pcode/calendar-files/main/app/version.json';
+        var url = 'https://raw.githubusercontent.com/Pcodeapps/calendar-files/main/app/version.json';
         try{
           fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store' })
             .then(function(){ if(!done){ done = true; clearTimeout(t); resolve(true); } })
