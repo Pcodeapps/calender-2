@@ -197,6 +197,7 @@ public class AdhanService extends Service {
                 @Override
                 public void onPrepared(MediaPlayer mp) {
                     prepared = true;
+                    try { float av = getSharedPreferences(AdhanScheduler.PREFS, 0).getFloat("vol", 1f); mp.setVolume(av, av); } catch (Exception ve) { /* ignore */ }
                     if (!pausedByInterrupt) mp.start();
                     AdhanScheduler.log(AdhanService.this, "پخش صدا شروع شد");
                 }
@@ -246,6 +247,7 @@ public class AdhanService extends Service {
                 @Override
                 public void onPrepared(MediaPlayer mp) {
                     prepared = true;
+                    try { float av = getSharedPreferences(AdhanScheduler.PREFS, 0).getFloat("vol", 1f); mp.setVolume(av, av); } catch (Exception ve) { /* ignore */ }
                     if (!pausedByInterrupt) mp.start();
                 }
             });

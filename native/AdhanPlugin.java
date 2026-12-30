@@ -29,6 +29,8 @@ public class AdhanPlugin extends Plugin {
         String file = call.getString("file", "");
         String url = call.getString("url", "");
         AdhanScheduler.save(getContext(), times, file, url);
+        Float vv = call.getFloat("volume", 1f);
+        getContext().getSharedPreferences(AdhanScheduler.PREFS, 0).edit().putFloat("vol", vv == null ? 1f : vv.floatValue()).apply();
         AdhanScheduler.scheduleAll(getContext());
         call.resolve();
     }
@@ -42,6 +44,8 @@ public class AdhanPlugin extends Plugin {
             getContext().getSharedPreferences(AdhanScheduler.PREFS, 0).edit()
                     .putString("file", file).putString("url", url).apply();
         }
+        Float pv = call.getFloat("volume", 1f);
+        getContext().getSharedPreferences(AdhanScheduler.PREFS, 0).edit().putFloat("vol", pv == null ? 1f : pv.floatValue()).apply();
         AdhanScheduler.startPlay(getContext(), name);
         call.resolve();
     }
@@ -197,6 +201,45 @@ public class AdhanPlugin extends Plugin {
                 // ignore
             }
         }
+        call.resolve();
+    }
+
+    /** ===== هشدار اذان ===== */
+    @PluginMethod
+    public void scheduleAlert(PluginCall call) {
+        String times = call.getString("times", "[]");
+        String file = call.getString("file", "");
+        String url = call.getString("url", "");
+        Float v = call.getFloat("volume", 0.8f);
+        float vol = v == null ? 0.8f : v.floatValue();
+        AlertScheduler.save(getContext(), times, file, url, vol);
+        AlertScheduler.scheduleAll(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void cancelAlert(PluginCall call) {
+        AlertScheduler.save(getContext(), "[]", "", "", 0.8f);
+        AlertScheduler.cancelAll(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void testAlert(PluginCall call) {
+        String file = call.getString("file", "");
+        String url = call.getString("url", "");
+        Float v = call.getFloat("volume", 0.8f);
+        float vol = v == null ? 0.8f : v.floatValue();
+        getContext().getSharedPreferences(AlertScheduler.PREFS, 0).edit()
+                .putString("file", file).putString("url", url).putFloat("vol", vol).apply();
+        AlertScheduler.playNow(getContext(), call.getString("title", "هشدار اذان"),
+                call.getString("text", ""), call.getString("btn", "قطع هشدار"));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void stopAlert(PluginCall call) {
+        AlertService.requestStop(getContext());
         call.resolve();
     }
 }
