@@ -732,7 +732,7 @@ var APP_VERSION = 1;
   .al-pill{ font-size:12px; font-weight:700; padding:4px 12px; border-radius:20px; border:1px solid var(--line); color:var(--text-faint); background:var(--card-2); }
   .al-pill.on{ color:#8fe3b0; border-color:#3f8f66; background:rgba(63,143,102,0.14); }
   .al-note{ font-size:12.5px; color:var(--text-faint); margin:2px 0 10px; min-height:0; }
-  .al-note.err{ color:#ff9d8a; }
+  .al-note.err{ color:#c0392b; font-weight:700; }
   .al-checks{ display:grid; grid-template-columns:1fr 1fr; gap:12px 10px; margin-bottom:12px; }
   .al-sub{ font-size:12.5px; color:var(--text-faint); margin:2px 0 8px; }
   .adhan-upload-bar.in-card{ padding:0 0 8px; }
@@ -1012,7 +1012,7 @@ var APP_VERSION = 1;
     border-bottom:1px solid var(--line);
   }
   .view-back{
-    width:36px;height:36px;border-radius:10px;background:var(--card-2);
+    width:42px;height:42px;border-radius:10px;background:var(--card-2);
     border:1px solid var(--line); color:var(--text); font-size:18px;
     box-shadow:none; margin:0; padding:0; cursor:pointer;
     display:flex;align-items:center;justify-content:center;
@@ -1820,6 +1820,10 @@ var APP_VERSION = 1;
   .mf-btns{display:flex;gap:10px;justify-content:center;margin-top:12px;}
   .mf-btn{font-family:inherit;font-size:14px;padding:10px 22px;border-radius:12px;background:var(--gold);color:#1b1b1b;border:none;cursor:pointer;font-weight:700;}
   .mf-btn2{background:transparent;color:var(--text);border:1px solid var(--line);}
+  .mf-srow{display:flex;gap:8px;margin-bottom:12px;align-items:stretch;}
+  .mf-srow .mf-search{flex:1;min-width:0;width:auto;margin-bottom:0;}
+  .mf-pgin{width:60px;box-sizing:border-box;font-family:inherit;font-size:14px;text-align:center;padding:0 4px;border-radius:12px;background:var(--card);color:var(--text);border:1px solid var(--line);}
+  .mf-gobtn{font-family:inherit;font-size:14px;font-weight:700;padding:0 16px;border-radius:12px;background:var(--gold);color:#1a1208;border:none;cursor:pointer;}
   .mf-search{width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:11px 14px;border-radius:12px;background:var(--card);color:var(--text);border:1px solid var(--line);margin-bottom:12px;}
   .mf-h0{font-size:16px;font-weight:700;color:var(--gold);margin:20px 4px 8px;padding-bottom:6px;border-bottom:1px solid var(--line);cursor:pointer;}
   .mf-h1{font-size:14px;font-weight:700;color:var(--gold-soft);margin:14px 4px 6px;cursor:pointer;}
@@ -2103,6 +2107,7 @@ var APP_VERSION = 1;
         <span>اذان مغرب</span>
       </label>
     </div>
+    <div class="al-note" id="adhanCityMsg"></div>
     <div class="al-row"><span class="al-lbl">موذن</span>
       <button type="button" class="al-sel" id="adhanSelRow"><span id="adhanSelName">رحیم موذن زاده</span><i>⌄</i></button>
       <button type="button" class="al-prev" id="adhanPrev" title="پخش نمونه">▶</button>
@@ -2188,13 +2193,13 @@ var APP_VERSION = 1;
     <h2>منو</h2>
     <button class="menu-close" id="menuCloseBtn">×</button>
   </div>
-  <div class="menu-item" id="menuMafatih">
-    <div class="mi-icon">📖</div>
-    <div class="mi-label">مفاتیح الجنان</div>
-  </div>
   <div class="menu-item" id="menuQuran">
-    <div class="mi-icon">📗</div>
+    <div class="mi-icon"><img alt="" src="data:image/webp;base64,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"></div>
     <div class="mi-label">قرآن کریم</div>
+  </div>
+  <div class="menu-item" id="menuMafatih">
+    <div class="mi-icon"><img alt="" src="data:image/webp;base64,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"></div>
+    <div class="mi-label">مفاتیح الجنان</div>
   </div>
   <div class="menu-item" id="menuOcc">
     <div class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold-soft)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 0 6.5 19H20v3H6.5A2.5 2.5 0 0 1 4 19.5"/><line x1="8.5" y1="7" x2="15.5" y2="7"/><line x1="8.5" y1="11" x2="14" y2="11"/></svg></div>
@@ -2232,6 +2237,10 @@ var APP_VERSION = 1;
     <div class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold-soft)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="var(--gold-soft)"/></svg></div>
     <div class="mi-label">تم‌ها</div>
   </div>
+  <div class="menu-item" id="menuFont">
+    <div class="mi-icon"><img alt="" src="data:image/webp;base64,UklGRiwFAABXRUJQVlA4ICAFAACQGwCdASpgAGAAPjEYiUOiIaERzAWAIAMEsoBpx/V+S80+4d0eLL1VZAPUB5gHOS8wH7TejN6gPQA/YDrEvQA8tz2Yf7r/1sIA/nPZ//kugQ81ezPmAbQ76m/gvyI0wv88bydkb/Yd9bqO94/Qx/Pv9fxqfg/sAfnDzpv+f/JedD6D/5/uG/rH6TPsq9CD9gCvBHQA5m5pV8c3qNUUwi1WwCdqnQrA+ESUpB03Ziv0ZOmXE1PyPJxUfcBrgHHxDjysjq1SccsDsGaB2P50HIuzVbTSTEnEp6TnYNK36nTDliLPubAAAP7i4L//hj3/wx7/4Y9/4Y9//6QJ/4gT/xAn45gAACQz/e2j5UL3BP6GvHCSsd0jdHcp1r75WrZuZXxsglfF9+m+yAiv+4XUsMfoKUvASUe9PG9Ek8O6jCniiWdsvy7voOOiQAxDiG3sA1j0wDOmBI/FbTx3t9Dh2b4/cHzoutZonlveXVYE9x+4lxi2HCikcZElaL/22ercbt2cq1wy7oLJCQjpqpFYMyiDt1C8h/H6wslLPcvYbPrVVF4otde3x7M5uvvwE/DQQcGqYXg/WHmtfixO8IDq1aDb0iP4rpdm9pMMiqqVg3bTFZu5kWW5KKSSQl+3IxcHsqFafbgTqmnvhe8LaZEoTn3OwaYzLmX5THI+HPc81VPDw414+e04YijQYZ9hj3OZI6wJQAq7PwZ00ugyTfd7N5QDyDaAPw/GesUqFy2pzLC9CcCEe08UPX8YwM5IEyIEL3Bjf4ElLcnrCSpgpkZmjC3X3csoCNx3xSDme3/43zwQRG502kUs7KY5vXm0DA3fhijJacnFH7CNKPv4fsFiy/AvSMmVZ+otpd5cI8q1gPoNIDSMP2z34UWoWEDZtJ1O4YlHSeqgQn+M7bKRw5o3B4RJzU+reVpIBBTsWB6WWrWCcATj9/jIa8VIxsQR/ocbhGpgGuqmOnuWLTmFnQcMy3n+1wrO2GgKzVEzBffE8vj01rOAC2T6xTF235SH3bIm17Ea3cI3lJs/8HZMIn9boQ6NsZv4tA4zhy89v+bLdJQl/gFnzdrqqhxY67FD+SFlH43BaA0aIZRmAA/tKxMRPLPh1ofInI8zA8uJCR++A240sX0wJUE3C8nCJneahrfjqiCOfkaMmfbR0jPV+E+NJa4y3AafKHxK29p4v7AEzRdP68F13UjN+vC27C93jS+550ijAXPL8d5aNYSFO8y+9Eem48AmDDOBbI1H8F4p6LBifDjmsYTaq530tuyqh2z1gFM/B1hS03M+mYEDjVEO5VNRmZHktNkIOeGZ5xD71tBXFV4j2wdG9aj5Yoi1PKOnd50+5jq3EtX6sShrOR5JI3YR4XEzGEbRhAtUmKX5GI/r/gCc2eKYPLjeoKCYwaim1Q21MJvTDYXTsL+rCWu66VButE/Nz2/GadTF8Tz9QOLd+stJLsDsQgBqGWLRCz0jT4lfmaZAEWnlTSVGLlAKjwGHGQ8Ncy7/pn/OycMs+Xz+7kJ745Dz3uJzb/ylVIXDLWaE9sgHllkJbMC1D4ll/tG9Mm803OZplt33t3Ta+hflC6PK6QqeN4R0wQGNYUVN+v3u+hE9/Pn3Y2iLVAKykNgDuWBdWoCPIAJj1dqNmGte8uBNomUyFr90S3otNOp0JSpTlTZiAXg7qylBLA35dTpthn4Zg88uPik0QDjfAE0k7HxWTBtswD7p2tso3vq+MtVavfPaIa87iiwAeAAAAAAA"></div>
+    <div class="mi-label">سایز فونت</div>
+  </div>
   <div class="menu-item" id="menuFeedback" style="display:none;">
     <div class="mi-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold-soft)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg></div>
     <div class="mi-label">انتقادات و پیشنهادات</div>
@@ -2260,18 +2269,7 @@ var APP_VERSION = 1;
   <div style="font-weight:700;color:var(--gold-soft);margin:22px 2px 6px;font-size:14px;">تم اعلان</div>
   <div style="color:var(--text-dim);font-size:12.5px;margin-bottom:12px;line-height:1.8;">رنگ اعلان تاریخ روزانه (در نوار اعلان‌ها) را جدا انتخاب کنید. «مثل برنامه» یعنی هر تمی که برای برنامه انتخاب کرده‌اید.</div>
   <div id="notifThemeGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;"></div>
-  <div style="font-weight:700;color:var(--gold-soft);margin:22px 2px 6px;font-size:14px;">سایز فونت</div>
-  <div style="color:var(--text-dim);font-size:12.5px;margin-bottom:10px;line-height:1.8;">اندازهٔ نوشته‌های برنامه را با کشویی تغییر دهید. نمونه همان لحظه زیر کشویی دیده می‌شود.</div>
-  <div class="al-slider">
-    <div class="al-top"><span>اندازهٔ نوشته</span><b id="fsName">معمولی</b></div>
-    <input type="range" id="fsRange" min="0" max="4" step="1" value="1">
-    <div class="al-ends"><span>کوچک</span><span>خیلی بزرگ</span></div>
   </div>
-  <div class="fs-sample" id="fsSample">
-    <div class="fs-sample-t">نمونه</div>
-    <div class="fs-sample-b">اللهم صل علی محمد و آل محمد</div>
-    <div class="fs-sample-p">این متن برای دیدن اندازهٔ نوشته‌های برنامه است؛ مثل توضیح مناسبت‌ها و ذکر روز.</div>
-  </div></div>
 </div>
 
 <!-- Occasion search view -->
@@ -2380,6 +2378,26 @@ var APP_VERSION = 1;
 </div>
 
 <!-- ============== توضیح مناسبت‌ها view ============== -->
+<div class="app-view" id="fontView">
+  <div class="view-header">
+    <button class="view-back" data-back="fontView">‹</button>
+    <span class="view-title">سایز فونت</span>
+  </div>
+  <div class="view-body">
+  <div style="font-weight:700;color:var(--gold-soft);margin:2px 2px 6px;font-size:14px;">سایز فونت</div>
+  <div style="color:var(--text-dim);font-size:12.5px;margin-bottom:10px;line-height:1.8;">اندازهٔ نوشته‌های برنامه را با کشویی تغییر دهید. نمونه همان لحظه زیر کشویی دیده می‌شود.</div>
+  <div class="al-slider">
+    <div class="al-top"><span>اندازهٔ نوشته</span><b id="fsName">معمولی</b></div>
+    <input type="range" id="fsRange" min="0" max="4" step="1" value="1">
+    <div class="al-ends"><span>کوچک</span><span>خیلی بزرگ</span></div>
+  </div>
+  <div class="fs-sample" id="fsSample">
+    <div class="fs-sample-t">نمونه</div>
+    <div class="fs-sample-b">اللهم صل علی محمد و آل محمد</div>
+    <div class="fs-sample-p">این متن برای دیدن اندازهٔ نوشته‌های برنامه است؛ مثل توضیح مناسبت‌ها و ذکر روز.</div>
+  </div>
+  </div>
+</div>
 <div class="app-view" id="occView">
   <div class="view-header">
     <button class="view-back" data-back="occView">‹</button>
@@ -4582,14 +4600,16 @@ var APP_VERSION = 1;
       var modal = document.querySelector('.modal-overlay.show');
       if(modal){ modal.classList.remove('show'); return; }
       if(menuPanel.classList.contains('show')){ closeMenu(); return; }
-      if(document.querySelector('.app-view.show')){ hideAllViews(); return; }
+      var shownView = document.querySelector('.app-view.show');
+      if(shownView && (shownView.id === 'mfReader' || shownView.id === 'qrReader')){ var rb = shownView.querySelector('.view-back'); if(rb){ rb.click(); return; } }
+      if(shownView){ hideAllViews(); return; }
       if(AppPlugin.exitApp) AppPlugin.exitApp();
     });
   })();
-  document.querySelectorAll('.view-back').forEach(btn=>{
-    btn.addEventListener('click', function(){
-      hideAllViews();
-    });
+  /* دکمهٔ برگشت همهٔ بخش‌ها (حتی بخش‌هایی که بعداً ساخته می‌شوند) */
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.view-back') : null;
+    if(b) hideAllViews();
   });
 
   /* ================= توضیح مناسبت‌ها (متن کتاب) ================= */
@@ -6406,11 +6426,19 @@ var APP_VERSION = 1;
       else item.classList.remove('active');
     });
   }
+  function hasCity(){ try{ return typeof window.__todayPrayerTimes === 'function' && !!window.__todayPrayerTimes(); }catch(e){ return false; } }
+  let cityTm = null;
+  function cityWarn(id){
+    const el = document.getElementById(id); if(!el) return;
+    el.textContent = '⚠ اوقات شرعی شهر خود را هنوز انتخاب نکرده‌اید.'; el.className = 'al-note err';
+    clearTimeout(cityTm); cityTm = setTimeout(function(){ el.textContent = ''; el.className = 'al-note'; if(id === 'alertMsg') alertRender(); }, 6000);
+  }
   function initCheckboxes(){
     [['Fajr','fajr'],['Dhuhr','dhuhr'],['Maghrib','maghrib']].forEach(function(pair){
       const item = document.getElementById('chk' + pair[0] + 'Item');
       if(!item) return;
       item.addEventListener('click', function(){
+        if(!adhanSettings[pair[1]] && !hasCity()){ cityWarn('adhanCityMsg'); return; }
         adhanSettings[pair[1]] = !adhanSettings[pair[1]];
         if(adhanSettings[pair[1]]) askNotifPermission();
         renderCheckboxes();
@@ -6769,6 +6797,7 @@ var APP_VERSION = 1;
         e.preventDefault();
         const k = it.getAttribute('data-k');
         if(!alertSettings.on[k]){
+          if(!hasCity()){ cityWarn('alertMsg'); return; }
           const so = alertSoundObj();
           if(!so){ alertNote('ابتدا یک صوت انتخاب کنید', true); return; }
           alertSettings.on[k] = true; askNotifPermission();
@@ -8677,7 +8706,7 @@ window.appAlert = function(msg){
       </div>
     </div>
     <div id="mfMain" style="display:none">
-      <input type="search" class="mf-search" id="mfSearch" placeholder="جستجوی دعا و زیارت (یا شماره صفحه)" autocomplete="off">
+      <div class="mf-srow"><input type="search" class="mf-search" id="mfSearch" placeholder="جستجوی دعا و زیارت" autocomplete="off"><input type="text" inputmode="numeric" class="mf-pgin" id="mfGoPage" placeholder="صفحه" autocomplete="off"><button type="button" class="mf-gobtn" id="mfGoBtn">برو</button></div>
       <div id="mfLast"></div>
       <div id="mfList"></div>
       <div class="mf-foot"><button type="button" class="mf-link" id="mfDelBtn">حذف کتاب از حافظهٔ گوشی</button></div>
@@ -8701,8 +8730,8 @@ window.appAlert = function(msg){
   </div>
   <div class="view-body">
     <div id="qrDl" class="mf-card" style="display:none">
-      <div class="mf-dl-title">دانلود کتاب قرآن کریم</div>
-      <div class="mf-dl-sub" id="qrDlSub">برای استفاده بدون اینترنت، کتاب یک بار دانلود و در گوشی ذخیره می‌شود.</div>
+      <div class="mf-dl-title">دانلود قرآن کریم</div>
+      <div class="mf-dl-sub" id="qrDlSub">برای استفاده بدون اینترنت، قرآن (حدود ۷۲ مگابایت) یک بار دانلود و در گوشی ذخیره می‌شود. بهتر است با وای‌فای دانلود کنید.</div>
       <div class="mf-bar" id="qrBarWrap" style="display:none"><div class="mf-bar-in" id="qrBar"></div></div>
       <div class="mf-pct" id="qrPct"></div>
       <div class="mf-err" id="qrErr"></div>
@@ -8712,7 +8741,7 @@ window.appAlert = function(msg){
       </div>
     </div>
     <div id="qrMain" style="display:none">
-      <input type="search" class="mf-search" id="qrSearch" placeholder="جستجوی سوره (یا شماره صفحه)" autocomplete="off">
+      <div class="mf-srow"><input type="search" class="mf-search" id="qrSearch" placeholder="جستجوی سوره" autocomplete="off"><input type="text" inputmode="numeric" class="mf-pgin" id="qrGoPage" placeholder="صفحه" autocomplete="off"><button type="button" class="mf-gobtn" id="qrGoBtn">برو</button></div>
       <div id="qrLast"></div>
       <div id="qrList"></div>
       <div class="mf-foot"><button type="button" class="mf-link" id="qrDelBtn">حذف کتاب از حافظهٔ گوشی</button></div>
@@ -8796,7 +8825,7 @@ window.appAlert = function(msg){
     $('qrDlBtn').style.display=''; $('qrCancelBtn').style.display='none';
     idbGet('meta','chunks').then(function(c){
       $('qrDlBtn').textContent = (c&&c.length)?'ادامهٔ دانلود':'دانلود کتاب';
-      $('qrDlSub').textContent = (c&&c.length)?'دانلود قبلی ناتمام مانده است؛ از همان‌جا ادامه می‌دهیم.':'برای استفاده بدون اینترنت، کتاب (حدود ۱۲۸ مگابایت) یک بار دانلود و در گوشی ذخیره می‌شود. بهتر است با وای‌فای دانلود کنید.';
+      $('qrDlSub').textContent = (c&&c.length)?'دانلود قبلی ناتمام مانده است؛ از همان‌جا ادامه می‌دهیم.':'برای استفاده بدون اینترنت، قرآن (حدود ۷۲ مگابایت) یک بار دانلود و در گوشی ذخیره می‌شود. بهتر است با وای‌فای دانلود کنید.';
     }).catch(function(){});
   }
 
@@ -8974,6 +9003,17 @@ window.appAlert = function(msg){
     $('menuQuran').addEventListener('click',function(){ window.showView('qrView'); openMain(); });
     $('qrDlBtn').addEventListener('click',startDownload);
     $('qrCancelBtn').addEventListener('click',function(){ if(dlAbort) dlAbort(); });
+    (function(){
+      var gi=$('qrGoPage'), gb=$('qrGoBtn');
+      function goPage(){
+        var J=idx||cachedIndex(); if(!J) return;
+        var v=norm(gi.value), pg=parseInt(v,10), mn=J.min||1;
+        if(!pg||pg<mn||pg>J.pages){ gi.value=''; gi.placeholder=fa(mn)+'–'+fa(J.pages); return; }
+        gi.blur(); openReader('صفحه '+fa(pg),pg,J.pages,pg);
+      }
+      gb.addEventListener('click',goPage);
+      gi.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); goPage(); } });
+    })();
     var st=null; $('qrSearch').addEventListener('input',function(){ clearTimeout(st); var v=this.value; st=setTimeout(function(){ renderList(v); },120); });
     $('qrDelBtn').addEventListener('click',function(){
       if(!confirm('کتاب از حافظهٔ گوشی پاک شود؟ (برای مطالعه باید دوباره دانلود کنید)')) return;
@@ -9355,6 +9395,17 @@ window.appAlert = function(msg){
     $('menuMafatih').addEventListener('click',function(){ window.showView('mfView'); openMain(); });
     $('mfDlBtn').addEventListener('click',startDownload);
     $('mfCancelBtn').addEventListener('click',function(){ if(dlAbort) dlAbort(); });
+    (function(){
+      var gi=$('mfGoPage'), gb=$('mfGoBtn');
+      function goPage(){
+        var J=idx||cachedIndex(); if(!J) return;
+        var v=norm(gi.value), pg=parseInt(v,10), mn=J.min||1;
+        if(!pg||pg<mn||pg>J.pages){ gi.value=''; gi.placeholder=fa(mn)+'–'+fa(J.pages); return; }
+        gi.blur(); openReader('صفحه '+fa(pg),pg,J.pages,pg);
+      }
+      gb.addEventListener('click',goPage);
+      gi.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); goPage(); } });
+    })();
     var st=null; $('mfSearch').addEventListener('input',function(){ clearTimeout(st); var v=this.value; st=setTimeout(function(){ renderList(v); },120); });
     $('mfDelBtn').addEventListener('click',function(){
       if(!confirm('کتاب از حافظهٔ گوشی پاک شود؟ (برای مطالعه باید دوباره دانلود کنید)')) return;
@@ -9589,6 +9640,12 @@ window.appAlert = function(msg){
     window.addEventListener('load',function(){ if(idx!==1) apply(); });
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+<script>
+(function(){
+  var m=document.getElementById('menuFont');
+  if(m) m.addEventListener('click',function(){ window.showView('fontView'); });
 })();
 </script>
 </body>
