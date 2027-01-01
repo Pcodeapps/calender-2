@@ -32,6 +32,21 @@ public class AdhanScreenActivity extends Activity {
     private ThemeColors.T th;
     private boolean muted = false;
     private Runnable poll;
+    private boolean seenPlaying = false;
+    private int idle = 0;
+    private static java.lang.ref.WeakReference<AdhanScreenActivity> cur;
+
+    /** بعد از تمام شدن صدای اذان، صفحهٔ اذان بسته می‌شود */
+    static void closeIfOpen() {
+        final AdhanScreenActivity a = cur == null ? null : cur.get();
+        if (a == null) return;
+        a.handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                try { a.finish(); } catch (Exception e) { /* ignore */ }
+            }
+        }, 1500L);
+    }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -44,6 +59,7 @@ public class AdhanScreenActivity extends Activity {
                 | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
                 | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 | WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON);
+        cur = new java.lang.ref.WeakReference<AdhanScreenActivity>(this);
         build();
     }
 
@@ -71,7 +87,12 @@ public class AdhanScreenActivity extends Activity {
         poll = new Runnable() {
             @Override
             public void run() {
-                if (!AdhanService.playing && !muted) setMuted(true);
+                if (AdhanService.playing) { seenPlaying = true; idle = 0; }
+                else {
+                    idle++;
+                    if (!muted) setMuted(true);
+                    if ((seenPlaying && idle >= 3) || idle >= 30) { finish(); return; }
+                }
                 handler.postDelayed(this, 1000L);
             }
         };
@@ -339,5 +360,6 @@ public class AdhanScreenActivity extends Activity {
     protected void onDestroy() {
         if (poll != null) handler.removeCallbacks(poll);
         super.onDestroy();
+        if (cur != null && cur.get() == this) cur = null;
     }
 }

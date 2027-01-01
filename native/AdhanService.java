@@ -410,6 +410,7 @@ public class AdhanService extends Service {
 
     private void shutdown() {
         playing = false;
+        try { AdhanScreenActivity.closeIfOpen(); } catch (Exception e) { /* ignore */ }
         stopInterruptWatch();
         handler.removeCallbacksAndMessages(null);
         releasePlayer();
