@@ -1823,6 +1823,10 @@ var APP_VERSION = 1;
   .mf-srow{display:flex;gap:8px;margin-bottom:12px;align-items:stretch;}
   .mf-srow .mf-search{flex:1;min-width:0;width:auto;margin-bottom:0;}
   .mf-pgin{width:60px;box-sizing:border-box;font-family:inherit;font-size:14px;text-align:center;padding:0 4px;border-radius:12px;background:var(--card);color:var(--text);border:1px solid var(--line);}
+  .mf-jin{flex:1;min-width:0;width:auto;height:44px;font-size:13px;}
+  .mf-jump{display:block;width:100%;font-family:inherit;font-size:13px;font-weight:700;padding:10px;margin:-2px 0 12px;border-radius:12px;background:transparent;color:var(--gold);border:1px dashed var(--gold);cursor:pointer;}
+  .mf-sub{font-size:11px;color:var(--text-dim);margin-top:4px;line-height:1.7;font-weight:400;}
+  .mf-it .mf-tt{display:block;min-width:0;}
   .mf-gobtn{font-family:inherit;font-size:14px;font-weight:700;padding:0 16px;border-radius:12px;background:var(--gold);color:#1a1208;border:none;cursor:pointer;}
   .mf-search{width:100%;box-sizing:border-box;font-family:inherit;font-size:14px;padding:11px 14px;border-radius:12px;background:var(--card);color:var(--text);border:1px solid var(--line);margin-bottom:12px;}
   .mf-h0{font-size:16px;font-weight:700;color:var(--gold);margin:20px 4px 8px;padding-bottom:6px;border-bottom:1px solid var(--line);cursor:pointer;}
@@ -2092,7 +2096,7 @@ var APP_VERSION = 1;
       <span>🔊 اذان در حال پخش است</span>
       <button id="adhanStopBtn" type="button">⏹ توقف اذان</button>
     </div>
-    <div class="adhan-current-label" id="adhanCurrentLabel" style="display:none">موذن: <b>رحیم موذن زاده</b></div>
+    <div class="adhan-current-label" id="adhanCurrentLabel" style="display:none">موذن: <b></b></div>
     <div class="adhan-checks" id="adhanChecks">
       <label class="adhan-check-item" id="chkFajrItem">
         <div class="adhan-checkbox" id="chkFajrBox"></div>
@@ -2109,7 +2113,7 @@ var APP_VERSION = 1;
     </div>
     <div class="al-note" id="adhanCityMsg"></div>
     <div class="al-row"><span class="al-lbl">موذن</span>
-      <button type="button" class="al-sel" id="adhanSelRow"><span id="adhanSelName">رحیم موذن زاده</span><i>⌄</i></button>
+      <button type="button" class="al-sel" id="adhanSelRow"><span id="adhanSelName">انتخاب نشده</span><i>⌄</i></button>
       <button type="button" class="al-prev" id="adhanPrev" title="پخش نمونه">▶</button>
     </div>
     <div class="adhan-upload-bar in-card">
@@ -6013,7 +6017,7 @@ var APP_VERSION = 1;
 
   /* State */
   let muezzinList = [...BUILTIN_MUEZZINS];
-  let adhanSettings = { fajr: false, dhuhr: false, maghrib: false, selectedId: DEFAULT_MUEZZIN_ID, vol: 100 };
+  let adhanSettings = { fajr: false, dhuhr: false, maghrib: false, selectedId: '', vol: 100 };
   function adhanVolume(){ var v = Number(adhanSettings.vol); if(!isFinite(v)) v = 100; return Math.max(0, Math.min(1, v / 100)); }
   let adhanTimers = {};
   let currentAudio = null;
@@ -6086,10 +6090,10 @@ var APP_VERSION = 1;
       muezzinList = muezzinList.filter(function(x){ return x.id !== m.id; });
       saveCustom();
       if(adhanSettings.selectedId === m.id){
-        adhanSettings.selectedId = DEFAULT_MUEZZIN_ID; saveSettings();
+        adhanSettings.selectedId = ''; saveSettings();
         try{ localStorage.removeItem('adhan_native_file'); }catch(x){}
         const lbl = document.getElementById('adhanCurrentLabel');
-        if(lbl) lbl.innerHTML = 'موذن: <b>رحیم موذن زاده</b>';
+        if(lbl) lbl.innerHTML = 'موذن: <b></b>';
         scheduleAdhan();
       }
       renderMuezzinList();
@@ -6433,12 +6437,18 @@ var APP_VERSION = 1;
     el.textContent = '⚠ اوقات شرعی شهر خود را هنوز انتخاب نکرده‌اید.'; el.className = 'al-note err';
     clearTimeout(cityTm); cityTm = setTimeout(function(){ el.textContent = ''; el.className = 'al-note'; if(id === 'alertMsg') alertRender(); }, 6000);
   }
+  function selWarn(id){
+    const el = document.getElementById(id); if(!el) return;
+    el.textContent = '⚠ موذن را هنوز انتخاب نکرده‌اید. ابتدا «انتخاب موذن» را بزنید.'; el.className = 'al-note err';
+    clearTimeout(cityTm); cityTm = setTimeout(function(){ el.textContent = ''; el.className = 'al-note'; }, 6000);
+  }
   function initCheckboxes(){
     [['Fajr','fajr'],['Dhuhr','dhuhr'],['Maghrib','maghrib']].forEach(function(pair){
       const item = document.getElementById('chk' + pair[0] + 'Item');
       if(!item) return;
       item.addEventListener('click', function(){
         if(!adhanSettings[pair[1]] && !hasCity()){ cityWarn('adhanCityMsg'); return; }
+        if(!adhanSettings[pair[1]] && !adhanSettings.selectedId){ selWarn('adhanCityMsg'); return; }
         adhanSettings[pair[1]] = !adhanSettings[pair[1]];
         if(adhanSettings[pair[1]]) askNotifPermission();
         renderCheckboxes();
@@ -6575,7 +6585,7 @@ var APP_VERSION = 1;
   function setSelName(){
     const lbl = document.getElementById('adhanCurrentLabel'), el = document.getElementById('adhanSelName');
     if(!lbl || !el) return;
-    const b = lbl.querySelector('b'); el.textContent = b ? b.textContent : '';
+    const b = lbl.querySelector('b'); el.textContent = (b && b.textContent) ? b.textContent : 'انتخاب نشده';
   }
   (function(){
     const lbl = document.getElementById('adhanCurrentLabel');
@@ -6585,7 +6595,8 @@ var APP_VERSION = 1;
     if(row) row.addEventListener('click', function(){ const b = document.getElementById('adhanSelectBtn'); if(b) b.click(); });
     const pv = document.getElementById('adhanPrev');
     if(pv) pv.addEventListener('click', function(){
-      const id = adhanSettings.selectedId || DEFAULT_MUEZZIN_ID;
+      const id = adhanSettings.selectedId;
+      if(!id){ selWarn('adhanCityMsg'); return; }
       idbHas(id).then(function(has){
         if(!has){ const b = document.getElementById('adhanSelectBtn'); if(b) b.click(); return; }
         togglePreview({ id: id }, pv);
@@ -6603,12 +6614,31 @@ var APP_VERSION = 1;
   })();
 
   /* ===== هشدار اذان ===== */
-  const ALERT_BUILTIN = [];   /* مثال: { id:'alert:01', name:'نام صدا', url:'https://...' } */
+  const ALERT_BUILTIN = [
+    { id:'alert:01', name:"اذان می‌گویند", size:"4.1 MB", dur:"4:10", url: FILES_BASE + 'alert/01.mp3' },
+    { id:'alert:02', name:"اللهم لک صمنا", size:"96 KB", dur:"0:47", url: FILES_BASE + 'alert/02.mp3' },
+    { id:'alert:03', name:"ربنا", size:"4.3 MB", dur:"4:28", url: FILES_BASE + 'alert/03.mp3' },
+    { id:'alert:04', name:"اسماءالحسنى", size:"2.2 MB", dur:"3:32", url: FILES_BASE + 'alert/04.mp3' },
+    { id:'alert:05', name:"دعای فرج", size:"3.6 MB", dur:"3:46", url: FILES_BASE + 'alert/05.mp3' },
+    { id:'alert:06', name:"دعای سلامتی امام زمان", size:"1.4 MB", dur:"1:30", url: FILES_BASE + 'alert/06.mp3' },
+    { id:'alert:07', name:"نوای حسین", size:"4.9 MB", dur:"5:04", url: FILES_BASE + 'alert/07.mp3' },
+    { id:'alert:08', name:"صلوات خاصه امام رضا علیه السلام", size:"574 KB", dur:"1:11", url: FILES_BASE + 'alert/08.mp3' },
+    { id:'alert:09', name:"صلوات ۱", size:"821 KB", dur:"1:08", url: FILES_BASE + 'alert/09.mp3' },
+    { id:'alert:10', name:"صلوات ۲", size:"496 KB", dur:"0:41", url: FILES_BASE + 'alert/10.mp3' },
+    { id:'alert:11', name:"صلوات ۳", size:"324 KB", dur:"0:24", url: FILES_BASE + 'alert/11.mp3' },
+    { id:'alert:12', name:"صلوات ۴", size:"494 KB", dur:"0:38", url: FILES_BASE + 'alert/12.mp3' },
+    { id:'alert:13', name:"صلوات ۵", size:"492 KB", dur:"0:38", url: FILES_BASE + 'alert/13.mp3' },
+    { id:'alert:14', name:"صلوات ۶", size:"354 KB", dur:"0:26", url: FILES_BASE + 'alert/14.mp3' },
+    { id:'alert:15', name:"صلوات ۷", size:"546 KB", dur:"0:45", url: FILES_BASE + 'alert/15.mp3' },
+    { id:'alert:16', name:"صلوات ۸", size:"350 KB", dur:"0:26", url: FILES_BASE + 'alert/16.mp3' },
+    { id:'alert:17', name:"صلوات ۹", size:"1.0 MB", dur:"1:22", url: FILES_BASE + 'alert/17.mp3' },
+    { id:'alert:18', name:"صلوات ۱۰", size:"393 KB", dur:"0:30", url: FILES_BASE + 'alert/18.mp3' }
+  ];   /* فایل‌ها در ریپو: app/alert/NN.mp3 */
   const ALERT_KEY = 'alert_settings_v1', ALERT_CUSTOM_KEY = 'alert_custom_v1';
   const ALERT_NAMES = { fajr:'اذان صبح', sunrise:'طلوع آفتاب', dhuhr:'اذان ظهر', sunset:'غروب آفتاب', maghrib:'اذان مغرب', midnight:'نیمه‌شب' };
   const ALERT_KEYS = ['fajr','sunrise','dhuhr','sunset','maghrib','midnight'];
   let alertSettings = { on:{}, soundId:'', vol:80, off:-10 };
-  let alertSounds = ALERT_BUILTIN.map(function(x){ return { id:x.id, name:x.name, url:x.url, size:'' }; });
+  let alertSounds = ALERT_BUILTIN.map(function(x){ return { id:x.id, name:x.name, url:x.url, size:x.size || '', dur:x.dur || '' }; });
   function alertLoad(){
     try{ const s = JSON.parse(localStorage.getItem(ALERT_KEY) || 'null'); if(s && typeof s === 'object') alertSettings = Object.assign(alertSettings, s); }catch(e){}
     if(!alertSettings.on || typeof alertSettings.on !== 'object') alertSettings.on = {};
@@ -6722,7 +6752,7 @@ var APP_VERSION = 1;
     alertSounds.forEach(function(so){
       const row = document.createElement('div'); row.className = 'adhan-muezzin-row';
       const nameEl = document.createElement('div'); nameEl.className = 'adhan-muezzin-name';
-      nameEl.innerHTML = '<span></span>' + (so.size ? '<div class="adhan-muezzin-meta"><span>💾 ' + so.size + '</span></div>' : '');
+      nameEl.innerHTML = '<span></span>' + ((so.size || so.dur) ? '<div class="adhan-muezzin-meta">' + (so.dur ? '<span>⏱ ' + so.dur + '</span>' : '') + (so.size ? '<span>💾 ' + so.size + '</span>' : '') + '</div>' : '');
       nameEl.firstChild.textContent = so.name;
       const prog = document.createElement('div'); prog.className = 'adhan-dl-progress';
       const dl = document.createElement('button'); dl.className = 'adhan-dl-btn'; dl.title = 'دانلود'; dl.innerHTML = '⬇';
@@ -8742,6 +8772,8 @@ window.appAlert = function(msg){
     </div>
     <div id="qrMain" style="display:none">
       <div class="mf-srow"><input type="search" class="mf-search" id="qrSearch" placeholder="جستجوی سوره" autocomplete="off"><input type="text" inputmode="numeric" class="mf-pgin" id="qrGoPage" placeholder="صفحه" autocomplete="off"><button type="button" class="mf-gobtn" id="qrGoBtn">برو</button></div>
+      <div class="mf-srow"><input type="text" inputmode="numeric" class="mf-pgin mf-jin" id="qrJuz" placeholder="جزء (۱ تا ۳۰)" autocomplete="off"><input type="text" inputmode="numeric" class="mf-pgin mf-jin" id="qrHizb" placeholder="حزب (۱ تا ۴)" autocomplete="off"><button type="button" class="mf-gobtn" id="qrJuzBtn">برو</button></div>
+      <button type="button" class="mf-jump" id="qrJuzJump">⬇ رفتن به بخش جزء و حزب</button>
       <div id="qrLast"></div>
       <div id="qrList"></div>
       <div class="mf-foot"><button type="button" class="mf-link" id="qrDelBtn">حذف کتاب از حافظهٔ گوشی</button></div>
@@ -8886,8 +8918,53 @@ window.appAlert = function(msg){
   }
 
   /* ---------- فهرست ---------- */
+  var HZ=[2, 8, 12, 18, 23, 28, 33, 38, 43, 47, 52, 57, 63, 68, 73, 78, 83, 88, 93, 98, 103, 107, 113, 118, 122, 127, 133, 138, 143, 147, 152, 157, 163, 168, 174, 178, 183, 188, 193, 197, 202, 207, 213, 218, 223, 227, 232, 237, 243, 248, 253, 257, 263, 268, 273, 278, 283, 288, 293, 298, 303, 307, 313, 318, 323, 327, 333, 337, 343, 348, 353, 357, 363, 368, 372, 378, 383, 387, 393, 397, 403, 408, 414, 419, 423, 427, 432, 437, 443, 447, 452, 457, 463, 468, 473, 478, 483, 487, 492, 497, 503, 508, 514, 518, 523, 527, 532, 537, 543, 548, 554, 559, 563, 567, 573, 579, 583, 588, 592, 597];
+  var JF={j:0,h:0};
+  function hzInfo(){
+    var J=idx||cachedIndex(), last=(J&&J.pages)||606, sur=[];
+    toc.forEach(function(r){ if(r[0]===2 && /^[۰-۹0-9]+\./.test(r[2])) sur.push({n:r[2].replace(/^[۰-۹0-9]+\.\s*/,''),s:r[1],e:r[3],t:r}); });
+    var out=[];
+    for(var h=1;h<=120;h++){
+      var a=HZ[h-1], b=(h<120?HZ[h]:last);
+      var ns=[];
+      sur.forEach(function(x){
+        var starts=(x.s>=a && x.s<(h<120?b:last+1));
+        var covers=(x.s<a && x.e>a);
+        if(starts||covers) ns.push(x);
+      });
+      out.push({h:h,j:Math.ceil(h/4),k:((h-1)%4)+1,p:a,e:b,sur:ns});
+    }
+    return out;
+  }
+  function hzRow(it,frag,withSur){
+    var d=document.createElement('div'); d.className='mf-it';
+    var a=document.createElement('span'); a.className='mf-tt';
+    var t=document.createElement('span'); t.textContent='جزء '+fa(it.j)+' – حزب '+fa(it.k)+' (کتاب: حزب '+fa(it.h)+')'; a.appendChild(t);
+    var sb=document.createElement('div'); sb.className='mf-sub'; sb.textContent=it.sur.map(function(x){return x.n;}).join('، '); a.appendChild(sb);
+    var n=document.createElement('span'); n.className='n'; n.textContent='ص '+fa(it.p);
+    d.appendChild(a); d.appendChild(n);
+    d.addEventListener('click',function(){ var J=idx||cachedIndex(); openReader('جزء '+fa(it.j)+' – حزب '+fa(it.k),it.p,(J&&J.pages)||606,it.p); });
+    frag.appendChild(d);
+  }
+  function renderJF(box){
+    var info=hzInfo(), frag=document.createDocumentFragment(), list=info.filter(function(x){ return x.j===JF.j && (!JF.h || x.k===JF.h); });
+    var h0=document.createElement('div'); h0.className='mf-h0'; h0.textContent=JF.h?('جزء '+fa(JF.j)+' – حزب '+fa(JF.h)):('جزء '+fa(JF.j)); frag.appendChild(h0);
+    list.forEach(function(it){ hzRow(it,frag); });
+    var seen={}, ss=[];
+    list.forEach(function(it){ it.sur.forEach(function(x){ if(!seen[x.s+x.n]){ seen[x.s+x.n]=1; ss.push(x); } }); });
+    var h1=document.createElement('div'); h1.className='mf-h1'; h1.textContent='سوره‌های این '+(JF.h?'حزب':'جزء'); frag.appendChild(h1);
+    ss.forEach(function(x){
+      var d=document.createElement('div'); d.className='mf-it';
+      var a=document.createElement('span'); a.textContent=x.n; var n=document.createElement('span'); n.className='n'; n.textContent='ص '+fa(x.s);
+      d.appendChild(a); d.appendChild(n);
+      d.addEventListener('click',function(){ openReader(x.t[2],x.t[1],x.t[3],undefined,x.t[4]); });
+      frag.appendChild(d);
+    });
+    box.appendChild(frag);
+  }
   function renderList(q){
     var box=$('qrList'); box.innerHTML='';
+    if(JF.j && !norm(q||'')){ renderJF(box); return; }
     var nq=norm(q), isNum=/^\d+$/.test(nq), frag=document.createDocumentFragment();
     toc.forEach(function(r,k){
       var lv=r[0], pg=r[1], title=r[2];
@@ -8903,6 +8980,13 @@ window.appAlert = function(msg){
       frag.appendChild(d);
     });
     if(!frag.childNodes.length){ var e=document.createElement('div'); e.className='mf-dl-sub'; e.style.padding='20px'; e.style.textAlign='center'; e.textContent='موردی پیدا نشد.'; frag.appendChild(e); }
+    if(!nq){
+      var info=hzInfo(), g0=document.createElement('div'); g0.className='mf-h0'; g0.id='qrJuzHead'; g0.style.marginTop='34px'; g0.textContent='جزء و حزب'; frag.appendChild(g0);
+      for(var jj=1;jj<=30;jj++){
+        var g1=document.createElement('div'); g1.className='mf-h1'; g1.textContent='جزء '+fa(jj); frag.appendChild(g1);
+        info.filter(function(x){ return x.j===jj; }).forEach(function(it){ hzRow(it,frag); });
+      }
+    }
     box.appendChild(frag);
   }
   function renderLast(){
@@ -9014,7 +9098,24 @@ window.appAlert = function(msg){
       gb.addEventListener('click',goPage);
       gi.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); goPage(); } });
     })();
-    var st=null; $('qrSearch').addEventListener('input',function(){ clearTimeout(st); var v=this.value; st=setTimeout(function(){ renderList(v); },120); });
+    (function(){
+      var ji=$('qrJuz'), hi=$('qrHizb'), jb=$('qrJuzBtn'), jj=$('qrJuzJump');
+      function go(){
+        var j=parseInt(norm(ji.value),10), h=parseInt(norm(hi.value),10);
+        if(!ji.value.trim() && !hi.value.trim()){ JF={j:0,h:0}; renderList(''); return; }
+        if(!j||j<1||j>30){ ji.value=''; ji.placeholder='۱ تا ۳۰'; return; }
+        if(hi.value.trim() && (!h||h<1||h>4)){ hi.value=''; hi.placeholder='۱ تا ۴'; return; }
+        JF={j:j,h:(hi.value.trim()?h:0)}; $('qrSearch').value=''; ji.blur(); hi.blur(); renderList('');
+        var bx=$('qrList'); if(bx&&bx.scrollIntoView) bx.scrollIntoView({block:'start'});
+      }
+      jb.addEventListener('click',go);
+      [ji,hi].forEach(function(el){ el.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } }); });
+      jj.addEventListener('click',function(){
+        if(JF.j||$('qrSearch').value){ JF={j:0,h:0}; $('qrSearch').value=''; ji.value=''; hi.value=''; renderList(''); }
+        var t=$('qrJuzHead'); if(t&&t.scrollIntoView) t.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    })();
+    var st=null; $('qrSearch').addEventListener('input',function(){ clearTimeout(st); var v=this.value; if(v) JF={j:0,h:0}; st=setTimeout(function(){ renderList(v); },120); });
     $('qrDelBtn').addEventListener('click',function(){
       if(!confirm('کتاب از حافظهٔ گوشی پاک شود؟ (برای مطالعه باید دوباره دانلود کنید)')) return;
       idbClear().then(function(){ try{localStorage.removeItem('qr_last');}catch(e){} openMain(); });
@@ -9217,7 +9318,7 @@ window.appAlert = function(msg){
     $('mfDlBtn').style.display=''; $('mfCancelBtn').style.display='none';
     idbGet('meta','chunks').then(function(c){
       $('mfDlBtn').textContent = (c&&c.length)?'ادامهٔ دانلود':'دانلود کتاب';
-      $('mfDlSub').textContent = (c&&c.length)?'دانلود قبلی ناتمام مانده است؛ از همان‌جا ادامه می‌دهیم.':'برای استفاده بدون اینترنت، کتاب (حدود ۱۲۸ مگابایت) یک بار دانلود و در گوشی ذخیره می‌شود. بهتر است با وای‌فای دانلود کنید.';
+      $('mfDlSub').textContent = (c&&c.length)?'دانلود قبلی ناتمام مانده است؛ از همان‌جا ادامه می‌دهیم.':'برای استفاده بدون اینترنت، کتاب یک بار دانلود و در گوشی ذخیره می‌شود. بهتر است با وای‌فای دانلود کنید.';
     }).catch(function(){});
   }
 
@@ -9280,9 +9381,10 @@ window.appAlert = function(msg){
   /* ---------- فهرست ---------- */
   function renderList(q){
     var box=$('mfList'); box.innerHTML='';
-    var nq=norm(q), isNum=/^\d+$/.test(nq), frag=document.createDocumentFragment();
+    var nq=norm(q), isNum=/^\d+$/.test(nq), frag=document.createDocumentFragment(); var skipGrp=false;
     toc.forEach(function(r,k){
       var lv=r[0], pg=r[1], title=r[2];
+      if(lv===0) skipGrp=(String(title).indexOf('اطلاعات کتاب')>=0); if(skipGrp) return;
       if(nq){
         if(isNum){ if(String(pg)!==nq && !(pg<=+nq && +nq<=r[3] && lv===2)) return; }
         else if(norm(title).indexOf(nq)<0) return;
